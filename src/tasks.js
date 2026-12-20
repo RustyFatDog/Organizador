@@ -153,6 +153,20 @@ export function createTask(input) {
   return getTask(id);
 }
 
+/** Crea varias tareas (importadas de ChatGPT). Si alguna no es válida, no crea ninguna. */
+export function createTasks(list) {
+  if (!Array.isArray(list) || !list.length) throw new Error('No hay tareas que añadir');
+  if (list.length > 100) throw new Error('Como mucho 100 tareas a la vez');
+  list.forEach((input, i) => {
+    try {
+      clean(input ?? {});
+    } catch (e) {
+      throw new Error(`Tarea ${i + 1}: ${e.message}`);
+    }
+  });
+  return list.map((input) => createTask(input));
+}
+
 export function updateTask(id, input) {
   const existing = getTask(id);
   if (!existing) return null;

@@ -380,3 +380,13 @@ dialog.sheet::backdrop { background: rgb(0 0 0 / 40%); }
   .calendar-wrap .fc-toolbar.fc-header-toolbar { flex-wrap: wrap; gap: 8px; }
   .calendar-wrap .fc-toolbar-title { font-size: 1.05rem; }
 }
+
+/* ---------- importar desde ChatGPT ---------- */
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.chatgpt-link { display: inline-block; margin: 2px 0 8px; font-weight: 600; text-decoration: none; font-size: .92rem; }
+.prompt-box { white-space: pre-wrap; font-size: .8rem; background: var(--surface-2); padding: 12px; border-radius: 10px; max-height: 260px; overflow: auto; user-select: text; -webkit-user-select: text; }
+.import-row { display: flex; gap: 10px; padding: 12px 12px 12px 6px; align-items: flex-start; }
+.import-row .check { min-height: 44px; }
+.import-row.is-off > .stack-s { opacity: .45; }
+.import-fields { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+@media (min-width: 700px) { .import-fields { grid-template-columns: 1.3fr 1fr 1.2fr 1fr; } }

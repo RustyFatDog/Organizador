@@ -53,6 +53,17 @@ Si el proxy no está en la misma máquina ni en la red local del contenedor, añ
 2. Pulsa Compartir → **Añadir a pantalla de inicio**.
 3. Abre la app desde el icono y ve a **Más → Ajustes → Activar avisos**. iOS solo permite notificaciones a las apps añadidas a la pantalla de inicio.
 
+## Organizar tareas con ChatGPT
+
+Funciona también con la **versión gratuita** de ChatGPT, copiando y pegando:
+
+1. En la app, ve a **Hoy → ✨ Organizar mis tareas con ChatGPT** (o **Más → Herramientas**) y pulsa **Copiar instrucciones**. Las instrucciones le dicen a ChatGPT qué día es hoy, cuáles son tus categorías y en qué formato tiene que contestar.
+2. En ChatGPT, pega las instrucciones y cuéntale tus tareas, escribiendo o por voz. ChatGPT las organiza y contesta con un bloque de código.
+3. Pulsa **Copiar** en ese bloque, vuelve a la app y pulsa **Pegar del portapapeles**.
+4. Revisa las tareas (puedes cambiarlas o desmarcar alguna) y pulsa **Añadir**. Las tareas con fecha también se envían a tu calendario.
+
+En ese mismo chat de ChatGPT puedes seguir añadiendo tareas sin volver a pegar las instrucciones.
+
 ## Conectar el Calendario de Apple (iCloud)
 
 1. En <https://account.apple.com> ve a **Inicio de sesión y seguridad → Contraseñas específicas de app** y genera una (por ejemplo, con el nombre "Nicole").

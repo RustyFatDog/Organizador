@@ -82,6 +82,7 @@ export async function renderToday(root) {
   const undatedPending = undated.tasks.filter((x) => x.status !== 'done');
 
   mount(root, 
+    h('a', { class: 'chatgpt-link', href: '#importar' }, '✨ Organizar mis tareas con ChatGPT'),
     progress || '',
     agenda.overdue.length > 0 &&
       h('section', { class: 'day-block overdue' }, h('h2', { class: 'day-title' }, 'Atrasadas'), h('ul', { class: 'list' }, agenda.overdue.map((task) => taskRow(task, { showDate: true })))),

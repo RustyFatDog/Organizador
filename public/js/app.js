@@ -8,6 +8,7 @@ import { renderBoard } from './views/board.js';
 import { renderCategories } from './views/categories.js';
 import { renderFinance, openTransactionEditor, financeData } from './views/finance.js';
 import { renderSettings } from './views/settings.js';
+import { renderImport } from './views/import.js';
 import { initPush } from './push.js';
 
 const ROUTES = {
@@ -16,6 +17,7 @@ const ROUTES = {
   tablero: { title: 'Tablero', render: (root) => renderBoard(root), areas: ['tasks'] },
   ahorro: { title: 'Ahorro', render: (root, sub) => renderFinance(root, sub), areas: ['finance'], nav: 'ahorro' },
   mas: { title: 'Más', render: (root, _sub, params) => renderCategories(root, params), areas: ['tasks'] },
+  importar: { title: 'Desde ChatGPT', render: (root) => renderImport(root), areas: [], nav: 'mas' },
   ajustes: { title: 'Ajustes', render: (root, _sub, params) => renderSettings(root, params), areas: ['calendar'], nav: 'mas' },
 };
 
@@ -42,7 +44,10 @@ async function render({ quiet = false } = {}) {
     else a.removeAttribute('aria-current');
   }
   main.dataset.view = r.name;
-  if (!quiet) main.classList.add('is-loading');
+  if (!quiet) {
+    main.classList.add('is-loading');
+    window.scrollTo(0, 0);
+  }
   try {
     await route.render(main, r.sub, r.params);
   } catch (e) {

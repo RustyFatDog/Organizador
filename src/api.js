@@ -33,6 +33,7 @@ api.get('/tasks', (req, res) => {
     }),
   });
 });
+api.post('/tasks/bulk', wrap((req, res) => res.status(201).json({ tasks: tasks.createTasks(req.body?.tasks) })));
 api.get('/tasks/:id', (req, res) => {
   const t = tasks.getTask(id(req));
   return t ? res.json({ task: t }) : notFound(res);
