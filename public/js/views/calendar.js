@@ -79,9 +79,9 @@ function openExternalEditor(ev, initial) {
   const e0 = ev ? (ev.all_day ? addDays(ev.end, -1) : localIso(new Date(ev.end))) : initial.end;
   const title = h('input', { type: 'text', value: ev?.title ?? '', placeholder: 'Título del evento', disabled: readOnly });
   const calSel = h('select', { disabled: !isNew }, (isNew ? cals : calInfo.calendars.filter((c) => c.id === ev.calendar_id)).map((c) => h('option', { value: c.id }, c.name)));
-  const startDate = h('input', { type: 'date', value: s0.slice(0, 10), disabled: readOnly });
+  const startDate = h('date-es', { value: s0.slice(0, 10), disabled: readOnly });
   const startTime = h('input', { type: 'time', value: s0.slice(11, 16) || '10:00', disabled: readOnly });
-  const endDate = h('input', { type: 'date', value: e0.slice(0, 10), disabled: readOnly });
+  const endDate = h('date-es', { value: e0.slice(0, 10), disabled: readOnly });
   const endTime = h('input', { type: 'time', value: e0.slice(11, 16) || '11:00', disabled: readOnly });
   const location = h('input', { type: 'text', value: ev?.location ?? '', placeholder: 'Lugar (opcional)', disabled: readOnly });
   const description = h('textarea', { rows: 3, placeholder: 'Descripción (opcional)', disabled: readOnly }, ev?.description ?? '');

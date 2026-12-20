@@ -1,4 +1,5 @@
 // Arranque y navegación por #hash.
+import './date-input.js';
 import { h, $, api, toast } from './ui.js';
 import { loadCategories, onChange, connectLive } from './state.js';
 import { openTaskEditor } from './task-editor.js';

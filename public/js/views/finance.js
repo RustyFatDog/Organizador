@@ -45,7 +45,7 @@ export function openTransactionEditor(tx = {}, finData = data) {
   const isNew = !tx.id;
   let kind = tx.kind ?? 'expense';
   const amount = amountInput(tx.amount);
-  const date = h('input', { type: 'date', value: tx.date ?? todayStr() });
+  const date = h('date-es', { value: tx.date ?? todayStr() });
   const account = h('select', {}, data.accounts.filter((a) => !a.archived || a.id === tx.account_id).map((a) => h('option', { value: a.id, selected: a.id === tx.account_id }, a.name)));
   const toAccount = h('select', {}, data.accounts.filter((a) => !a.archived || a.id === tx.to_account_id).map((a) => h('option', { value: a.id, selected: a.id === tx.to_account_id }, a.name)));
   const category = h('select');
@@ -296,7 +296,7 @@ function goalsSection() {
     const target = amountInput(g.target);
     const saved = amountInput(g.saved);
     const account = h('select', {}, h('option', { value: '' }, 'No, lo apunto a mano'), data.accounts.filter((a) => !a.archived).map((a) => h('option', { value: a.id, selected: a.id === g.account_id }, a.name)));
-    const deadline = h('input', { type: 'date', value: g.deadline ?? '' });
+    const deadline = h('date-es', { value: g.deadline ?? '' });
     const savedField = field('Llevo ahorrado (€)', saved);
     const sync = () => (savedField.hidden = Boolean(account.value));
     account.addEventListener('change', sync);
@@ -420,8 +420,8 @@ function fixedSection() {
     const day = h('input', { type: 'number', min: 1, max: 31, value: r.day ?? new Date().getDate(), inputmode: 'numeric' });
     const account = h('select', {}, data.accounts.filter((a) => !a.archived).map((a) => h('option', { value: a.id, selected: a.id === r.account_id }, a.name)));
     const category = h('select');
-    const start = h('input', { type: 'month', value: r.start_month ?? monthStr() });
-    const end = h('input', { type: 'month', value: r.end_month ?? '' });
+    const start = h('month-es', { value: r.start_month ?? monthStr() });
+    const end = h('month-es', { value: r.end_month ?? '', optional: true });
     const remind = h('input', { type: 'checkbox', checked: r.remind !== false });
     const active = h('input', { type: 'checkbox', checked: r.active !== false });
     const kindBox = h('div', { class: 'segmented', role: 'radiogroup', 'aria-label': 'Tipo' });

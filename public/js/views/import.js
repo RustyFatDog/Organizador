@@ -40,7 +40,7 @@ function preview(root) {
       h('option', { value: '' }, 'Sin categoría'),
       state.categories.map((c) => h('option', { value: c.id, selected: c.id === t.category_id }, c.name))
     );
-    const date = h('input', { type: 'date', value: t.due_date ?? '', 'aria-label': 'Fecha', onchange: (e) => (t.due_date = e.target.value || null) });
+    const date = h('date-es', { value: t.due_date ?? '', 'aria-label': 'Fecha', onchange: (e) => (t.due_date = e.target.value || null) });
     const time = h('input', { type: 'time', value: t.due_time ?? '', 'aria-label': 'Hora', onchange: (e) => (t.due_time = e.target.value || null) });
     const prio = h('select', { 'aria-label': 'Prioridad', onchange: (e) => (t.priority = Number(e.target.value)) }, [1, 2, 3].map((p) => h('option', { value: p, selected: p === t.priority }, PRIORITIES[p])));
     return h(

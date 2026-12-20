@@ -55,7 +55,7 @@ export function openTaskEditor(task = {}, { occurrenceDate } = {}) {
   renderPrio();
 
   const hasDate = h('input', { type: 'checkbox', checked: Boolean(t.due_date) });
-  const date = h('input', { type: 'date', value: t.due_date || todayStr() });
+  const date = h('date-es', { value: t.due_date || todayStr() });
   const time = h('input', { type: 'time', value: t.due_time || '' });
   const duration = h(
     'select',
@@ -80,7 +80,7 @@ export function openTaskEditor(task = {}, { occurrenceDate } = {}) {
     ].map(([v, l]) => h('option', { value: v, selected: (rule?.freq ?? '') === v }, l))
   );
   const interval = h('input', { type: 'number', min: 1, max: 99, value: rule?.interval ?? 1, inputmode: 'numeric', class: 'narrow' });
-  const until = h('input', { type: 'date', value: rule?.until ?? '' });
+  const until = h('date-es', { value: rule?.until ?? '' });
   let weekdays = new Set(rule?.byweekday ?? []);
   const weekdayBox = h('div', { class: 'weekdays', role: 'group', 'aria-label': 'Días de la semana' });
   const renderWeekdays = () =>
