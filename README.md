@@ -55,14 +55,18 @@ Si el proxy no está en la misma máquina ni en la red local del contenedor, añ
 
 ## Organizar tareas con ChatGPT
 
-Funciona también con la **versión gratuita** de ChatGPT, copiando y pegando:
+Funciona también con la **versión gratuita** de ChatGPT.
 
-1. En la app, ve a **Hoy → ✨ Organizar mis tareas con ChatGPT** (o **Más → Herramientas**) y pulsa **Copiar instrucciones**. Las instrucciones le dicen a ChatGPT qué día es hoy, cuáles son tus categorías y en qué formato tiene que contestar.
-2. En ChatGPT, pega las instrucciones y cuéntale tus tareas, escribiendo o por voz. ChatGPT las organiza y contesta con un bloque de código.
-3. Pulsa **Copiar** en ese bloque, vuelve a la app y pulsa **Pegar del portapapeles**.
-4. Revisa las tareas (puedes cambiarlas o desmarcar alguna) y pulsa **Añadir**. Las tareas con fecha también se envían a tu calendario.
+**Configuración (solo una vez).** En la app, ve a **Hoy → ✨ Organizar mis tareas con ChatGPT**, pulsa **Copiar instrucciones** y pégalas en ChatGPT en uno de estos dos sitios:
+- **Proyecto** (recomendado): crea un proyecto "Nicole Organizada" y pega las instrucciones en sus *Instrucciones*. Solo afectan a los chats de ese proyecto.
+- **Personalización**: pégalas en las instrucciones personalizadas de ChatGPT. Se aplican en cualquier chat cuyo mensaje empiece por "Tareas:".
 
-En ese mismo chat de ChatGPT puedes seguir añadiendo tareas sin volver a pegar las instrucciones.
+Las instrucciones no llevan una fecha fija: ChatGPT usa siempre la fecha real. Si cambias tus categorías, la app te avisa para que las vuelvas a copiar.
+
+**Uso diario:**
+1. Cuéntale tus tareas a ChatGPT, escribiendo o por voz, dentro del proyecto (o empezando por "Tareas:"). Te las devuelve organizadas.
+2. Pulsa **Copiar** en su bloque de código, vuelve a la app y pulsa **Pegar del portapapeles**.
+3. Revisa las tareas y pulsa **Añadir**. Las que tienen fecha también llegan a tu calendario.
 
 ## Conectar el Calendario de Apple (iCloud)
 

@@ -2,7 +2,6 @@
 // Sin DOM, para poder probarlo también en el servidor (npm test).
 
 const DIAS = ['lunes', 'martes', 'miercoles', 'jueves', 'viernes', 'sabado', 'domingo'];
-const DIAS_TXT = ['lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado', 'domingo'];
 
 export const norm = (s) =>
   String(s ?? '')
@@ -14,46 +13,30 @@ export const norm = (s) =>
 const pad = (n) => String(n).padStart(2, '0');
 const ymd = (d) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
 
-/** Texto que se pega en ChatGPT. */
-export function buildPrompt({ categories, today = new Date() }) {
-  const wd = DIAS_TXT[(today.getDay() + 6) % 7];
+/** Huella de las categorías: si cambian, hay que volver a configurar ChatGPT. */
+export const categoriesKey = (categories) => categories.map((c) => norm(c.name)).sort().join('|');
+
+/**
+ * Instrucciones permanentes para ChatGPT (se configuran una sola vez).
+ * mode 'project': instrucciones de un Proyecto de ChatGPT (se aplican a todo lo que escriba allí).
+ * mode 'custom':  Personalización de ChatGPT (solo cuando el mensaje empieza por "Tareas:").
+ * Caben en 1500 caracteres, el límite de la personalización de ChatGPT.
+ */
+export function buildInstructions({ categories, mode = 'project' }) {
   const cats = categories.map((c) => c.name).join(', ') || 'Trabajo, Deporte, Ocio';
-  return `Eres mi asistente para organizar tareas. Hoy es ${wd} ${ymd(today)}.
-
-Te voy a contar las tareas que tengo. Organízalas: reparte las de esta semana en días y horas razonables, pon prioridad, divide en pasos (subtareas) las que sean grandes y detecta las que se repiten.
-
-Contesta SIEMPRE con un resumen breve en una frase y después UN ÚNICO bloque de código json con este formato exacto (sin comentarios):
-
-\`\`\`json
-{
-  "tareas": [
-    {
-      "titulo": "Ir al gimnasio",
-      "categoria": "Deporte",
-      "fecha": "2026-12-21",
-      "hora": "19:00",
-      "duracion_min": 60,
-      "prioridad": "media",
-      "repetir": { "cada": "semana", "dias": ["lunes", "miércoles", "viernes"] },
-      "aviso_min": 30,
-      "notas": "",
-      "subtareas": []
-    }
-  ]
-}
-\`\`\`
-
+  const when =
+    mode === 'custom'
+      ? 'Cuando mi mensaje empiece por "Tareas:", organiza'
+      : 'Cada vez que te cuente tareas, organiza';
+  return `${when} esas tareas para mi app usando la fecha real de hoy: reparte en días y horas razonables, pon prioridad, divide en pasos las grandes y detecta las que se repiten. Contesta con un resumen de una frase y UN bloque \`\`\`json así (sin comentarios):
+{"tareas":[{"titulo":"Gimnasio","categoria":"Deporte","fecha":"AAAA-MM-DD","hora":"19:00","duracion_min":60,"prioridad":"media","repetir":{"cada":"semana","dias":["lunes","miércoles"]},"aviso_min":30,"notas":"","subtareas":["paso 1"]}]}
 Reglas:
-- "categoria": una de estas: ${cats}.
-- "fecha": AAAA-MM-DD, o null si no tiene fecha. "hora": HH:MM en 24 h, o null si es para todo el día.
-- "prioridad": "alta", "media" o "baja".
-- "repetir": null si no se repite; si se repite, "cada" es "dia", "semana", "mes" o "año", y opcionalmente "intervalo" (número), "dias" (para semanas) y "hasta" (AAAA-MM-DD). Si se repite, "fecha" es el primer día.
-- "aviso_min": minutos de antelación del aviso al móvil, o null si no hace falta.
-- "subtareas": lista de textos cortos.
-- Si te pido cambios o añado más tareas, vuelve a darme el bloque json solo con las tareas nuevas o cambiadas.
-
-Mis tareas son:
-`;
+- categoria: una de: ${cats}.
+- fecha AAAA-MM-DD o null; hora HH:MM (24 h) o null si es todo el día.
+- prioridad: alta, media o baja.
+- repetir: null, o {"cada":"dia|semana|mes|año"} con "intervalo", "dias" y "hasta" opcionales; fecha = primer día.
+- aviso_min: minutos antes del aviso, o null.
+- Si añado o cambio algo, da el bloque solo con las tareas nuevas o cambiadas.`;
 }
 
 /** Busca el JSON dentro de la respuesta de ChatGPT (con o sin bloque de código). */

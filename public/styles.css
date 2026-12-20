@@ -390,3 +390,5 @@ dialog.sheet::backdrop { background: rgb(0 0 0 / 40%); }
 .import-row.is-off > .stack-s { opacity: .45; }
 .import-fields { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
 @media (min-width: 700px) { .import-fields { grid-template-columns: 1.3fr 1fr 1.2fr 1fr; } }
+.steps { margin: 0; padding-left: 22px; display: flex; flex-direction: column; gap: 10px; }
+.steps li::marker { font-weight: 700; color: var(--accent); }

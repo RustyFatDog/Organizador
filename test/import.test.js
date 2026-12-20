@@ -7,7 +7,7 @@ import path from 'node:path';
 process.env.DATA_DIR = fs.mkdtempSync(path.join(os.tmpdir(), 'nicole-import-'));
 process.env.TZ = 'Europe/Madrid';
 
-const { buildPrompt, parseResponse, extractJson } = await import('../public/js/import-format.js');
+const { buildInstructions, categoriesKey, parseResponse, extractJson } = await import('../public/js/import-format.js');
 const tasks = await import('../src/tasks.js');
 
 const categories = [
@@ -17,11 +17,16 @@ const categories = [
 ];
 const today = new Date(2026, 11, 21); // lunes
 
-test('las instrucciones llevan la fecha de hoy y las categorías', () => {
-  const p = buildPrompt({ categories, today });
-  assert.match(p, /Hoy es lunes 2026-12-21/);
-  assert.match(p, /Trabajo, Deporte, Ocio/);
-  assert.match(p, /```json/);
+test('instrucciones permanentes: sin fecha fija, con categorías y dentro del límite de ChatGPT', () => {
+  for (const mode of ['project', 'custom']) {
+    const p = buildInstructions({ categories, mode });
+    assert.ok(p.length <= 1500, `${mode}: ${p.length} caracteres`);
+    assert.match(p, /Trabajo, Deporte, Ocio/);
+    assert.doesNotMatch(p, /\d{4}-\d{2}-\d{2}/, 'no lleva una fecha fija que se quede vieja');
+  }
+  assert.match(buildInstructions({ categories, mode: 'custom' }), /empiece por "Tareas:"/);
+  assert.equal(categoriesKey(categories), categoriesKey([...categories].reverse()));
+  assert.notEqual(categoriesKey(categories), categoriesKey([...categories, { name: 'Casa' }]));
 });
 
 test('lee una respuesta típica de ChatGPT con texto alrededor', () => {
