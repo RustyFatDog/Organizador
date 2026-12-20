@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Entrar · Nicole Organizada</title>
+  <meta name="theme-color" content="#5b45c9">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Nicole">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="icon" href="/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="stylesheet" href="/styles.css">
+  <script type="module" src="/login.js"></script>
+</head>
+<body class="login-body">
+  <main class="login-card">
+    <img src="/icon.svg" alt="" width="64" height="64">
+    <h1>Nicole Organizada</h1>
+    <p id="login-intro" class="muted">Tareas, calendario y ahorro en un solo sitio.</p>
+
+    <form id="login-form" class="stack" hidden>
+      <label class="field">
+        <span class="field-label">Contraseña</span>
+        <input id="password" type="password" autocomplete="current-password" required autofocus>
+      </label>
+      <button class="btn primary block" type="submit">Entrar</button>
+    </form>
+
+    <form id="setup-form" class="stack" hidden>
+      <p class="notice">Primera vez: crea tu contraseña. El código de 6 cifras aparece en el registro del servidor
+        (<code>docker logs nicole-organizada</code>).</p>
+      <label class="field">
+        <span class="field-label">Código del servidor</span>
+        <input id="setup-code" type="text" inputmode="numeric" autocomplete="one-time-code" required>
+      </label>
+      <label class="field">
+        <span class="field-label">Nueva contraseña</span>
+        <input id="setup-password" type="password" autocomplete="new-password" minlength="8" required>
+        <span class="field-hint">Al menos 8 caracteres</span>
+      </label>
+      <button class="btn primary block" type="submit">Crear contraseña y entrar</button>
+    </form>
+
+    <p id="login-error" class="notice is-error" role="alert" hidden></p>
+  </main>
+</body>
+</html>

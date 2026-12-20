@@ -1,0 +1,33 @@
+# Nicole Organizada: descarga solo este archivo, rellena las variables y ejecuta en la misma carpeta:
+#   docker compose up -d
+# El código para crear la contraseña la primera vez aparece en:
+#   docker logs nicole-organizada
+# Actualizar a la última versión:
+#   docker compose pull && docker compose up -d
+
+services:
+  nicole:
+    image: ghcr.io/rustyfatdog/nicole-organizada:latest
+    container_name: nicole-organizada
+    restart: unless-stopped
+    ports:
+      - "3001:3000"
+    environment:
+      TZ: Europe/Madrid
+      # Dirección pública con la que entras desde fuera (tu dominio, con https)
+      PUBLIC_URL: "https://nicole.tudominio.com"
+      # Google Calendar (ver README → "Conectar Google Calendar")
+      GOOGLE_CLIENT_ID: ""
+      GOOGLE_CLIENT_SECRET: ""
+      # Minutos entre sincronizaciones con Google / iCloud
+      SYNC_MINUTES: "5"
+      # Hora del aviso de tareas sin hora y de los pagos fijos
+      REMINDER_HOUR: "09:00"
+      # Contacto para el servicio de notificaciones de Apple/Google (puede ser cualquier correo tuyo)
+      VAPID_SUBJECT: "mailto:tu-correo@example.com"
+    volumes:
+      # Base de datos, claves de notificaciones y accesos a calendarios
+      - nicole-data:/data
+
+volumes:
+  nicole-data:

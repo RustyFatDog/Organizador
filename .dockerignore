@@ -1,0 +1,11 @@
+node_modules
+data
+data-dev
+.git
+.claude
+*.log
+iniciar.bat
+.github
+test
+README.md
+CLAUDE.md

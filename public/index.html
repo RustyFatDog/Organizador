@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Nicole Organizada</title>
+  <meta name="theme-color" content="#5b45c9" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#16141c" media="(prefers-color-scheme: dark)">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="Nicole">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="icon" href="/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="stylesheet" href="/styles.css">
+  <script src="/vendor/fullcalendar/index.global.min.js" defer></script>
+  <script src="/vendor/fullcalendar-core/locales/es.global.min.js" defer></script>
+  <script type="module" src="/js/app.js"></script>
+</head>
+<body>
+  <a class="skip-link" href="#view">Saltar al contenido</a>
+
+  <nav class="nav" aria-label="Secciones">
+    <div class="nav-brand" aria-hidden="true"><img src="/icon.svg" alt="" width="28" height="28"> Nicole Organizada</div>
+    <a class="nav-item" data-route="hoy" href="#hoy"><span class="nav-icon" aria-hidden="true">☀</span><span>Hoy</span></a>
+    <a class="nav-item" data-route="calendario" href="#calendario"><span class="nav-icon" aria-hidden="true">▦</span><span>Calendario</span></a>
+    <a class="nav-item" data-route="tablero" href="#tablero"><span class="nav-icon" aria-hidden="true">▥</span><span>Tablero</span></a>
+    <a class="nav-item" data-route="ahorro" href="#ahorro"><span class="nav-icon" aria-hidden="true">€</span><span>Ahorro</span></a>
+    <a class="nav-item" data-route="mas" href="#mas"><span class="nav-icon" aria-hidden="true">☰</span><span>Más</span></a>
+  </nav>
+
+  <div class="page">
+    <header class="topbar">
+      <h1 id="page-title">Hoy</h1>
+    </header>
+    <main id="view" tabindex="-1"></main>
+  </div>
+
+  <button id="fab" class="fab" type="button" aria-label="Añadir">+</button>
+  <div id="toasts" class="toasts" aria-live="polite"></div>
+</body>
+</html>
