@@ -1,6 +1,6 @@
 FROM node:24-alpine
 
-LABEL org.opencontainers.image.source="https://github.com/RustyFatDog/nicole-organizada" \
+LABEL org.opencontainers.image.source="https://github.com/RustyFatDog/organizador" \
       org.opencontainers.image.description="Nicole Organizada: tareas, calendario (Google/iCloud) y ahorro"
 
 ENV NODE_ENV=production \

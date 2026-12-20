@@ -21,7 +21,7 @@ Funciona con Node.js + Express y una base de datos SQLite (`node:sqlite`, no hay
    ```
 4. En el registro aparece un **código de 6 cifras**. Abre la app y crea tu contraseña con ese código. El código sirve para que nadie más pueda "reclamar" la app si la abre antes que tú.
 
-La imagen se publica sola en `ghcr.io/rustyfatdog/nicole-organizada` con cada cambio (amd64 y arm64).
+La imagen se publica sola en `ghcr.io/rustyfatdog/organizador` con cada cambio (amd64 y arm64).
 
 ### Proxy inverso (tu dominio)
 

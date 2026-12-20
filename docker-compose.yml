@@ -7,7 +7,7 @@
 
 services:
   nicole:
-    image: ghcr.io/rustyfatdog/nicole-organizada:latest
+    image: ghcr.io/rustyfatdog/organizador:latest
     container_name: nicole-organizada
     restart: unless-stopped
     ports:
