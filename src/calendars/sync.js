@@ -250,6 +250,36 @@ async function syncAccount(acc) {
   db.prepare("UPDATE cal_accounts SET last_sync = datetime('now'), last_error = NULL WHERE id = ?").run(acc.id);
 }
 
+const DEFAULT_NAMES = ['calendario', 'calendar', 'personal', 'casa', 'home', 'tareas', 'nicole'];
+const plain = (t) => String(t ?? '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
+
+/** Si todavía no se ha elegido dónde van las tareas, se elige un calendario con permiso de escritura. */
+function ensureTaskCalendar() {
+  if (getSetting('task_calendar', null) || getSetting('task_calendar_chosen', false)) return false;
+  const writable = db
+    .prepare('SELECT c.*, a.provider, a.name AS account_name FROM calendars c JOIN cal_accounts a ON a.id = c.account_id WHERE c.read_only = 0 ORDER BY a.id, c.id')
+    .all();
+  if (!writable.length) return false;
+  const pick =
+    writable.find((c) => c.provider === 'google' && c.remote_id === c.account_name) || // calendario principal de Google
+    DEFAULT_NAMES.map((n) => writable.find((c) => plain(c.name) === n)).find(Boolean) ||
+    writable[0];
+  setSetting('task_calendar', pick.id);
+  console.log(`[calendario] las tareas se enviarán a "${pick.name}" (se puede cambiar en Ajustes)`);
+  return true;
+}
+
+/** Tareas con fecha que deberían estar en un calendario y aún no lo están. */
+function pushMissing() {
+  const rows = db
+    .prepare('SELECT t.id FROM tasks t LEFT JOIN task_links l ON l.task_id = t.id WHERE t.due_date IS NOT NULL AND t.sync_calendar = 1 AND l.task_id IS NULL')
+    .all();
+  for (const { id } of rows) {
+    const t = getTask(id);
+    if (t && targetCalendar(t) && !pendingPush.has(id)) schedulePush(id);
+  }
+}
+
 export function syncAll() {
   return serial(async () => {
     for (const acc of accounts()) {
@@ -260,6 +290,8 @@ export function syncAll() {
         db.prepare('UPDATE cal_accounts SET last_error = ? WHERE id = ?').run(e.message, acc.id);
       }
     }
+    ensureTaskCalendar();
+    pushMissing();
     bus.emit('change', 'calendar');
   });
 }
@@ -339,7 +371,10 @@ calendarsApi.delete('/accounts/:id', (req, res) => {
   const map = getSetting('category_calendars', {});
   for (const k of Object.keys(map)) if (calIds.includes(Number(map[k]))) delete map[k];
   setSetting('category_calendars', map);
-  if (calIds.includes(Number(getSetting('task_calendar')))) setSetting('task_calendar', null);
+  if (calIds.includes(Number(getSetting('task_calendar')))) {
+    setSetting('task_calendar', null);
+    setSetting('task_calendar_chosen', false);
+  }
   db.prepare('DELETE FROM cal_accounts WHERE id = ?').run(id);
   bus.emit('change', 'calendar');
   res.json({ ok: true });
@@ -358,7 +393,10 @@ calendarsApi.patch('/calendars/:id', (req, res) => {
 
 calendarsApi.post('/settings', (req, res) => {
   const { taskCalendar, categoryCalendars } = req.body ?? {};
-  if (taskCalendar !== undefined) setSetting('task_calendar', taskCalendar ? Number(taskCalendar) : null);
+  if (taskCalendar !== undefined) {
+    setSetting('task_calendar', taskCalendar ? Number(taskCalendar) : null);
+    setSetting('task_calendar_chosen', true);
+  }
   if (categoryCalendars && typeof categoryCalendars === 'object') {
     const clean = {};
     for (const [k, v] of Object.entries(categoryCalendars)) if (v) clean[Number(k)] = Number(v);

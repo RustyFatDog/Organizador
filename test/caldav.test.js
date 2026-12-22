@@ -78,7 +78,7 @@ const root = http.createServer((req, res) => res.writeHead(301, { Location: `${b
 await new Promise((r) => root.listen(0, '127.0.0.1', r));
 process.env.ICLOUD_CALDAV_URL = `http://127.0.0.1:${root.address().port}/`;
 
-const { db, setSetting } = await import('../src/db.js');
+const { db, setSetting, getSetting } = await import('../src/db.js');
 const icloud = await import('../src/calendars/icloud.js');
 const sync = await import('../src/calendars/sync.js');
 const tasks = await import('../src/tasks.js');
@@ -90,7 +90,11 @@ after(() => {
 
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 
+let previa;
 test('descubre la cuenta siguiendo la redirección con la contraseña', async () => {
+  // Tarea creada antes de conectar ningún calendario.
+  const d0 = day(3);
+  previa = tasks.createTask({ title: 'Tarea previa', due_date: `${d0.slice(0, 4)}-${d0.slice(4, 6)}-${d0.slice(6)}` });
   const found = await icloud.discover({ username: 'nicole@icloud.com', password: 'abcd-efgh' });
   assert.equal(found.home, `${base}/123/calendars/`);
   const creds = { username: 'nicole@icloud.com', password: 'abcd-efgh', ...found };
@@ -104,6 +108,15 @@ test('lee calendarios (solo los de eventos) y sus eventos', async () => {
   const evs = db.prepare('SELECT * FROM cal_events').all();
   assert.equal(evs.length, 1);
   assert.equal(evs[0].title, 'Reunión & café');
+});
+
+test('al conectar se elige calendario para las tareas y se envían las que ya existían', async () => {
+  const cal = db.prepare('SELECT * FROM calendars').get();
+  assert.equal(Number(getSetting('task_calendar')), cal.id, 'se elige un calendario sin tener que ir a Ajustes');
+  await wait(1800);
+  const link = db.prepare('SELECT * FROM task_links WHERE task_id = ?').get(previa.id);
+  assert.ok(link, 'la tarea creada antes de conectar ya está en iCloud');
+  assert.match(store.get(decodeURIComponent(new URL(link.href).pathname)).ics, /SUMMARY:Tarea previa/);
 });
 
 test('una tarea con fecha se crea en iCloud y no se duplica como evento', async () => {

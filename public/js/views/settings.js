@@ -154,6 +154,8 @@ async function calendarsCard(root, params) {
       h(
         'div',
         { class: 'stack' },
+        !info.taskCalendar && !Object.keys(info.categoryCalendars).length &&
+          h('p', { class: 'notice is-error' }, 'Ahora mismo las tareas no se envían a ningún calendario. Elige uno aquí debajo.'),
         field('Enviar las tareas con fecha a', targetSel, 'Se crean como eventos; si los mueves desde Google o Apple, la tarea también cambia.'),
         writable.length > 1 && h('details', {}, h('summary', {}, 'Un calendario distinto por categoría'), h('div', { class: 'stack-s' }, catRows)),
         h(
