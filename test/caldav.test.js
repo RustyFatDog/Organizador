@@ -40,15 +40,24 @@ const p01 = http.createServer((req, res) => {
     if (req.method === 'PROPFIND' && req.url === '/') return send(207, ms(`<d:response><d:href>/</d:href><d:propstat><d:prop><d:current-user-principal><d:href>/123/principal/</d:href></d:current-user-principal></d:prop><d:status>HTTP/1.1 200 OK</d:status></d:propstat></d:response>`));
     if (req.method === 'PROPFIND' && req.url === '/123/principal/') return send(207, ms(`<d:response><d:href>/123/principal/</d:href><d:propstat><d:prop><cal:calendar-home-set><d:href>${base}/123/calendars/</d:href></cal:calendar-home-set></d:prop><d:status>HTTP/1.1 200 OK</d:status></d:propstat></d:response>`));
     if (req.method === 'PROPFIND' && req.url === '/123/calendars/') {
+      // Tal como responde iCloud: comillas simples y espacios de nombres por defecto, sin prefijos.
+      const cal = (href, name, comps, extra = '') =>
+        `<response><href>${href}</href><propstat><prop><displayname>${name}</displayname><resourcetype><collection/><calendar xmlns='urn:ietf:params:xml:ns:caldav'/></resourcetype>${extra}<supported-calendar-component-set xmlns='urn:ietf:params:xml:ns:caldav'>${comps.map((c) => `<comp name='${c}'/>`).join('')}</supported-calendar-component-set></prop><status>HTTP/1.1 200 OK</status></propstat></response>`;
+      const rw = "<current-user-privilege-set><privilege><read/></privilege><privilege><write/></privilege><privilege><write-content/></privilege></current-user-privilege-set>";
+      const ro = "<current-user-privilege-set><privilege><read/></privilege><privilege><read-current-user-privilege-set/></privilege></current-user-privilege-set>";
       return send(
         207,
-        ms(
-          `<d:response><d:href>/123/calendars/</d:href><d:propstat><d:prop><d:resourcetype><d:collection/></d:resourcetype></d:prop><d:status>HTTP/1.1 200 OK</d:status></d:propstat></d:response>` +
-            `<d:response><d:href>/123/calendars/home/</d:href><d:propstat><d:prop><d:displayname>Casa</d:displayname><d:resourcetype><d:collection/><cal:calendar/></d:resourcetype><ic:calendar-color>#FF2968FF</ic:calendar-color><cal:supported-calendar-component-set><cal:comp name="VEVENT"/></cal:supported-calendar-component-set><d:current-user-privilege-set><d:privilege><d:write/></d:privilege></d:current-user-privilege-set></d:prop><d:status>HTTP/1.1 200 OK</d:status></d:propstat></d:response>` +
-            `<d:response><d:href>/123/calendars/tasks/</d:href><d:propstat><d:prop><d:displayname>Recordatorios</d:displayname><d:resourcetype><d:collection/><cal:calendar/></d:resourcetype><cal:supported-calendar-component-set><cal:comp name="VTODO"/></cal:supported-calendar-component-set></d:prop><d:status>HTTP/1.1 200 OK</d:status></d:propstat></d:response>`
-        )
+        "<?xml version='1.0' encoding='UTF-8'?><multistatus xmlns='DAV:'>" +
+          "<response><href>/123/calendars/</href><propstat><prop><resourcetype><collection/></resourcetype></prop><status>HTTP/1.1 200 OK</status></propstat><propstat><prop><displayname/><calendar-color xmlns='http://apple.com/ns/ical/'/></prop><status>HTTP/1.1 404 Not Found</status></propstat></response>" +
+          "<response><href>/123/calendars/inbox/</href><propstat><prop><resourcetype><collection/><schedule-inbox xmlns='urn:ietf:params:xml:ns:caldav'/></resourcetype></prop><status>HTTP/1.1 200 OK</status></propstat></response>" +
+          "<response><href>/123/calendars/outbox/</href><propstat><prop><resourcetype><collection/><schedule-outbox xmlns='urn:ietf:params:xml:ns:caldav'/></resourcetype></prop><status>HTTP/1.1 200 OK</status></propstat></response>" +
+          cal('/123/calendars/home/', 'Casa', ['VEVENT'], `<calendar-color xmlns='http://apple.com/ns/ical/' symbolic-color='red'>#FF2968FF</calendar-color>${rw}`) +
+          cal('/123/calendars/tasks/', 'Recordatorios', ['VTODO'], rw) +
+          cal('/123/calendars/shared/', 'Cumpleaños de la familia', ['VEVENT', 'VTODO'], ro) +
+          '</multistatus>'
       );
     }
+    if (req.method === 'REPORT' && req.url === '/123/calendars/shared/') return send(207, ms(''));
     if (req.method === 'REPORT' && req.url === '/123/calendars/home/') {
       const items = [...store].map(([href, r]) => `<d:response><d:href>${href}</d:href><d:propstat><d:prop><d:getetag>${r.etag}</d:getetag><cal:calendar-data>${esc(r.ics)}</cal:calendar-data></d:prop><d:status>HTTP/1.1 200 OK</d:status></d:propstat></d:response>`);
       return send(207, ms(items.join('')));
@@ -104,14 +113,14 @@ test('descubre la cuenta siguiendo la redirección con la contraseña', async ()
 test('lee calendarios (solo los de eventos) y sus eventos', async () => {
   await sync.syncAll();
   const cals = db.prepare('SELECT * FROM calendars').all();
-  assert.deepEqual(cals.map((c) => [c.name, c.color, c.read_only]), [['Casa', '#FF2968', 0]]);
+  assert.deepEqual(cals.map((c) => [c.name, c.color, c.read_only]), [['Casa', '#FF2968', 0], ['Cumpleaños de la familia', '#4f7cac', 1]]);
   const evs = db.prepare('SELECT * FROM cal_events').all();
   assert.equal(evs.length, 1);
   assert.equal(evs[0].title, 'Reunión & café');
 });
 
 test('al conectar se elige calendario para las tareas y se envían las que ya existían', async () => {
-  const cal = db.prepare('SELECT * FROM calendars').get();
+  const cal = db.prepare("SELECT * FROM calendars WHERE name = 'Casa'").get();
   assert.equal(Number(getSetting('task_calendar')), cal.id, 'se elige un calendario sin tener que ir a Ajustes');
   await wait(1800);
   const link = db.prepare('SELECT * FROM task_links WHERE task_id = ?').get(previa.id);
@@ -120,7 +129,7 @@ test('al conectar se elige calendario para las tareas y se envían las que ya ex
 });
 
 test('una tarea con fecha se crea en iCloud y no se duplica como evento', async () => {
-  const cal = db.prepare('SELECT * FROM calendars').get();
+  const cal = db.prepare("SELECT * FROM calendars WHERE name = 'Casa'").get();
   setSetting('task_calendar', cal.id);
   const d = day(2);
   const due = `${d.slice(0, 4)}-${d.slice(4, 6)}-${d.slice(6)}`;

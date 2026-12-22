@@ -51,8 +51,11 @@ const decode = (s) =>
     .replace(/&#(\d+);/g, (_, n) => String.fromCharCode(Number(n)))
     .replace(/&amp;/g, '&');
 
+// Quita prefijos y declaraciones de espacio de nombres. iCloud usa comillas simples (xmlns='DAV:').
 function stripNs(xml) {
-  return xml.replace(/<(\/?)[A-Za-z0-9_-]+:/g, '<$1').replace(/\sxmlns(:\w+)?="[^"]*"/g, '');
+  return xml
+    .replace(/<(\/?)[A-Za-z0-9_.-]+:/g, '<$1')
+    .replace(/\sxmlns(:[\w.-]+)?=("[^"]*"|'[^']*')/g, '');
 }
 
 function tag(xml, name) {
@@ -110,7 +113,7 @@ export async function listCalendars(account) {
   const { res, url } = await dav(creds, 'PROPFIND', creds.home, { body: PROPFIND_CALS, depth: 1 });
   if (res.status !== 207) throw new Error(`iCloud respondió ${res.status} al listar calendarios`);
   return multistatus(await res.text())
-    .filter((r) => hasTag(r.props, 'calendar') && (!hasTag(r.props, 'supported-calendar-component-set') || /name="VEVENT"/.test(r.props)))
+    .filter((r) => hasTag(r.props, 'calendar') && (!hasTag(r.props, 'supported-calendar-component-set') || /name=["']VEVENT["']/.test(r.props)))
     .map((r) => {
       const color = (decode(tag(r.props, 'calendar-color') ?? '').trim().match(/^#[0-9a-f]{6}/i) || ['#4f7cac'])[0];
       const priv = tag(r.props, 'current-user-privilege-set') ?? '';
