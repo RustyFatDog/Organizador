@@ -1,5 +1,5 @@
 // Tablero: Pendiente / En curso / Hecho (tareas que no se repiten).
-import { h, mount, api, attempt, dayLabel, PRIORITIES } from '../ui.js';
+import { h, icon, mount, api, attempt, dayLabel, PRIORITIES } from '../ui.js';
 import { state, catColor, catName, emit } from '../state.js';
 import { openTaskEditor } from '../task-editor.js';
 
@@ -55,15 +55,15 @@ export async function renderBoard(root) {
           { class: 'task-meta' },
           h('span', { class: 'cat-tag' }, h('span', { class: 'dot', style: { background: catColor(t.category_id) } }), catName(t.category_id)),
           t.due_date && h('span', {}, dayLabel(t.due_date), t.due_time ? ` ${t.due_time}` : ''),
-          t.priority === 1 && h('span', { class: 'prio-flag' }, '▲ ', PRIORITIES[1]),
-          t.subtasks.length > 0 && h('span', {}, `☑ ${t.subtasks.filter((s) => s.done).length}/${t.subtasks.length}`)
+          t.priority === 1 && h('span', { class: 'prio-flag' }, icon('flag'), PRIORITIES[1]),
+          t.subtasks.length > 0 && h('span', {}, icon('list'), `${t.subtasks.filter((s) => s.done).length}/${t.subtasks.length}`)
         )
       ),
       h(
         'div',
         { class: 'card-moves' },
-        colIdx > 0 && h('button', { type: 'button', class: 'icon-btn', 'aria-label': `Mover a ${COLUMNS[colIdx - 1][1]}`, onclick: () => move(t, COLUMNS[colIdx - 1][0]) }, '←'),
-        colIdx < 2 && h('button', { type: 'button', class: 'icon-btn', 'aria-label': `Mover a ${COLUMNS[colIdx + 1][1]}`, onclick: () => move(t, COLUMNS[colIdx + 1][0]) }, '→')
+        colIdx > 0 && h('button', { type: 'button', class: 'icon-btn', 'aria-label': `Mover a ${COLUMNS[colIdx - 1][1]}`, onclick: () => move(t, COLUMNS[colIdx - 1][0]) }, icon('left')),
+        colIdx < 2 && h('button', { type: 'button', class: 'icon-btn', 'aria-label': `Mover a ${COLUMNS[colIdx + 1][1]}`, onclick: () => move(t, COLUMNS[colIdx + 1][0]) }, icon('right'))
       )
     );
 

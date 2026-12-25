@@ -1,5 +1,5 @@
 // "Más": categorías (con sus tareas), estadísticas y enlace a ajustes.
-import { h, mount, api, attempt, sheet, field, colorPicker, confirmDialog, toast } from '../ui.js';
+import { h, icon, mount, api, attempt, sheet, field, colorPicker, confirmDialog, toast } from '../ui.js';
 import { state, emit, loadCategories } from '../state.js';
 import { taskRow } from '../task-item.js';
 import { openTaskEditor } from '../task-editor.js';
@@ -66,7 +66,7 @@ export async function renderCategories(root, params) {
     const pending = mine.filter((t) => t.recurrence || t.status !== 'done');
     const done = mine.filter((t) => !t.recurrence && t.status === 'done').slice(-20).reverse();
     mount(root, 
-      h('div', { class: 'row between' }, h('a', { href: '#mas', class: 'link' }, '← Categorías'), h('button', { type: 'button', class: 'btn ghost', onclick: () => editCategory(cat) }, 'Editar')),
+      h('div', { class: 'row between' }, h('a', { href: '#mas', class: 'link' }, icon('left'), 'Categorías'), h('button', { type: 'button', class: 'btn ghost', onclick: () => editCategory(cat) }, 'Editar')),
       h('h2', { class: 'page-title' }, h('span', { class: 'dot big', style: { background: cat?.color } }), cat?.name ?? 'Categoría'),
       h('ul', { class: 'list' }, pending.length ? pending.map((t) => taskRow(t, { showDate: true })) : h('li', { class: 'empty' }, 'No hay tareas pendientes.')),
       h('button', { type: 'button', class: 'btn ghost block', onclick: () => openTaskEditor({ category_id: selected }) }, '+ Añadir tarea'),
@@ -103,7 +103,7 @@ export async function renderCategories(root, params) {
             { class: 'cat-link', href: `#mas?c=${c.id}` },
             h('span', { class: 'dot big', style: { background: c.color } }),
             h('span', { class: 'grow' }, h('strong', {}, c.name), h('span', { class: 'muted small block' }, `${n.pending} pendientes${n.recurring ? ` · ${n.recurring} se repiten` : ''}`)),
-            h('span', { class: 'muted' }, '›')
+            h('span', { class: 'muted' }, icon('right'))
           )
         );
       })
@@ -140,8 +140,8 @@ export async function renderCategories(root, params) {
       : h('p', { class: 'empty' }, 'Cuando completes tareas verás aquí tus estadísticas.'),
 
     h('h2', { class: 'section-title' }, 'Herramientas'),
-    h('a', { class: 'btn block', href: '#importar' }, '✨ Organizar tareas con ChatGPT'),
+    h('a', { class: 'btn block', href: '#importar' }, icon('sparkles'), 'Organizar tareas con ChatGPT'),
     h('h2', { class: 'section-title' }, 'Configuración'),
-    h('a', { class: 'btn block', href: '#ajustes' }, '⚙ Ajustes, calendarios y avisos')
+    h('a', { class: 'btn block', href: '#ajustes' }, icon('settings'), 'Ajustes, calendarios y avisos')
   );
 }

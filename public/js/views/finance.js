@@ -1,5 +1,5 @@
 // Apartado Ahorro: resumen, movimientos, presupuestos, objetivos, fijos y cuentas.
-import { h, mount, api, attempt, sheet, field, toast, confirmDialog, colorPicker, eur, eurShort, parseEuros, centsToInput, todayStr, monthStr, addMonths, monthLabel, dayLabel } from '../ui.js';
+import { h, icon, mount, api, attempt, sheet, field, toast, confirmDialog, colorPicker, eur, eurShort, parseEuros, centsToInput, todayStr, monthStr, addMonths, monthLabel, dayLabel } from '../ui.js';
 import { emit } from '../state.js';
 import { barChart, hbarList, SERIES } from '../charts.js';
 
@@ -128,9 +128,9 @@ function monthNav(root) {
   return h(
     'div',
     { class: 'month-nav' },
-    h('button', { type: 'button', class: 'icon-btn', 'aria-label': 'Mes anterior', onclick: () => ((month = addMonths(month, -1)), renderFinance(root, null, true)) }, '‹'),
+    h('button', { type: 'button', class: 'icon-btn', 'aria-label': 'Mes anterior', onclick: () => ((month = addMonths(month, -1)), renderFinance(root, null, true)) }, icon('left')),
     h('strong', {}, monthLabel(month)),
-    h('button', { type: 'button', class: 'icon-btn', 'aria-label': 'Mes siguiente', onclick: () => ((month = addMonths(month, 1)), renderFinance(root, null, true)) }, '›')
+    h('button', { type: 'button', class: 'icon-btn', 'aria-label': 'Mes siguiente', onclick: () => ((month = addMonths(month, 1)), renderFinance(root, null, true)) }, icon('right'))
   );
 }
 
@@ -146,15 +146,15 @@ async function summarySection() {
     h(
       'div',
       { class: 'stat-tiles' },
-      h('div', { class: 'tile' }, h('span', { class: 'tile-label' }, 'Ingresos'), h('span', { class: 'tile-value' }, eur(s.income))),
-      h('div', { class: 'tile' }, h('span', { class: 'tile-label' }, 'Gastos'), h('span', { class: 'tile-value' }, eur(s.expense))),
       h(
         'div',
         { class: 'tile hero' },
         h('span', { class: 'tile-label' }, 'Ahorrado este mes'),
-        h('span', { class: `tile-value ${s.saved < 0 ? 'neg' : ''}` }, eur(s.saved)),
+        h('span', { class: 'tile-value' }, eur(s.saved)),
         rate !== null && h('span', { class: 'tile-sub' }, `${rate} % de lo ingresado`)
       ),
+      h('div', { class: 'tile' }, h('span', { class: 'tile-label' }, 'Ingresos'), h('span', { class: 'tile-value' }, eur(s.income))),
+      h('div', { class: 'tile' }, h('span', { class: 'tile-label' }, 'Gastos'), h('span', { class: 'tile-value' }, eur(s.expense))),
       h('div', { class: 'tile' }, h('span', { class: 'tile-label' }, 'Saldo total'), h('span', { class: 'tile-value' }, eur(totalBalance)), h('span', { class: 'tile-sub' }, `${data.accounts.filter((a) => !a.archived).length} cuentas`))
     ),
     s.pendingFixed.length > 0 &&
@@ -215,7 +215,7 @@ async function movementsSection(root) {
               'button',
               { type: 'button', class: 'tx-row', onclick: () => openTransactionEditor(t) },
               h('span', { class: 'dot', style: { background: t.kind === 'transfer' ? '#9aa3a0' : c?.color ?? '#9aa3a0' } }),
-              h('span', { class: 'grow' }, h('span', { class: 'block' }, label, t.recurring_id ? ' ↻' : ''), h('span', { class: 'muted small' }, t.kind === 'transfer' ? 'Traspaso' : [c?.name ?? 'Sin categoría', accName(t.account_id)].join(' · '))),
+              h('span', { class: 'grow' }, h('span', { class: 'block' }, label, t.recurring_id && [' ', icon('repeat')]), h('span', { class: 'muted small' }, t.kind === 'transfer' ? 'Traspaso' : [c?.name ?? 'Sin categoría', accName(t.account_id)].join(' · '))),
               h('span', { class: `tx-amount ${t.kind === 'expense' ? 'neg' : t.kind === 'income' ? 'pos' : ''}` }, sign, eur(t.amount))
             )
           );
@@ -392,14 +392,14 @@ function goalsSection() {
             return h(
               'article',
               { class: `card pad goal${pct >= 1 ? ' is-complete' : ''}`, style: { '--goal': g.color } },
-              h('div', { class: 'row between' }, h('h3', { class: 'card-title' }, g.name), h('button', { type: 'button', class: 'icon-btn', 'aria-label': `Editar ${g.name}`, onclick: () => edit(g) }, '✎')),
+              h('div', { class: 'row between' }, h('h3', { class: 'card-title' }, g.name), h('button', { type: 'button', class: 'icon-btn', 'aria-label': `Editar ${g.name}`, onclick: () => edit(g) }, icon('edit'))),
               h('div', { class: 'goal-amounts' }, h('strong', {}, eur(g.progress)), h('span', { class: 'muted' }, ` de ${eur(g.target)}`), h('span', { class: 'goal-pct' }, `${Math.round(pct * 100)} %`)),
               h('div', { class: 'bar goal-bar' }, h('span', { style: { width: `${pct * 100}%` } })),
               h(
                 'p',
                 { class: 'muted small' },
                 pct >= 1
-                  ? '🎉 ¡Objetivo conseguido!'
+                  ? '¡Objetivo conseguido!'
                   : [`Faltan ${eur(left)}`, g.deadline && ` · para el ${g.deadline.split('-').reverse().join('/')}`, perMonth && ` · unos ${eur(perMonth)} al mes`, g.account_id && ` · saldo de ${accName(g.account_id)}`]
               ),
               !g.account_id && pct < 1 && h('button', { type: 'button', class: 'btn block', onclick: () => contribute(g) }, '+ Aportar')

@@ -1,6 +1,6 @@
 // Importar tareas organizadas por ChatGPT.
 // Se configura ChatGPT una sola vez (Proyecto o Personalización) y después solo hay que pegar sus respuestas.
-import { h, mount, api, attempt, toast, field, dayLabel, describeRule, PRIORITIES } from '../ui.js';
+import { h, icon, mount, api, attempt, toast, field, dayLabel, describeRule, PRIORITIES } from '../ui.js';
 import { state, emit, loadCategories } from '../state.js';
 import { buildInstructions, categoriesKey, parseResponse } from '../import-format.js';
 
@@ -61,10 +61,10 @@ function preview(root) {
           'div',
           { class: 'task-meta' },
           t.due_date && h('span', {}, dayLabel(t.due_date)),
-          t.recurrence && h('span', {}, '↻ ', describeRule(t.recurrence)),
-          t.remind_min !== null && h('span', {}, `🔔 ${t.remind_min} min antes`),
-          t.subtasks.length > 0 && h('span', { title: t.subtasks.map((s) => s.title).join('\n') }, `☑ ${t.subtasks.length} pasos`),
-          t.notes && h('span', {}, '📝 ', t.notes.slice(0, 60))
+          t.recurrence && h('span', {}, icon('repeat'), describeRule(t.recurrence)),
+          t.remind_min !== null && h('span', {}, icon('bell'), `${t.remind_min} min antes`),
+          t.subtasks.length > 0 && h('span', { title: t.subtasks.map((s) => s.title).join('\n') }, icon('list'), `${t.subtasks.length} pasos`),
+          t.notes && h('span', {}, icon('note'), t.notes.slice(0, 60))
         ),
         it.unknownCategory &&
           h(
@@ -94,7 +94,7 @@ function preview(root) {
 
   mount(
     root,
-    h('button', { type: 'button', class: 'link', onclick: () => ((items = null), renderImport(root)) }, '← Volver a pegar'),
+    h('button', { type: 'button', class: 'link', onclick: () => ((items = null), renderImport(root)) }, icon('left'), 'Volver a pegar'),
     h('h2', { class: 'section-title' }, `Revisa las tareas (${included.length} de ${items.length})`),
     h('p', { class: 'muted small' }, 'Puedes cambiar lo que quieras o desmarcar las que no quieras añadir.'),
     h('ul', { class: 'list import-list' }, items.map(row)),
@@ -154,7 +154,7 @@ function setupCard(root, setup, categoriesChanged) {
   const render = () => {
     const s = STEPS[mode];
     const text = buildInstructions({ categories: state.categories, mode });
-    const copyLabel = '📋 Copiar instrucciones';
+    const copyLabel = 'Copiar instrucciones';
     mount(card, 
       h('h2', { class: 'card-title' }, 'Configura ChatGPT (solo una vez)'),
       categoriesChanged && h('p', { class: 'notice' }, 'Has cambiado tus categorías: vuelve a copiar las instrucciones y sustitúyelas en ChatGPT para que las use.'),
@@ -188,7 +188,7 @@ function setupCard(root, setup, categoriesChanged) {
               renderImport(root);
             },
           },
-          '✓ Ya lo he configurado'
+          'Ya lo he configurado'
         )
       )
     );
@@ -236,20 +236,20 @@ export async function renderImport(root) {
             }
           },
         },
-        '📥 Pegar del portapapeles'
+        'Pegar del portapapeles'
       ),
     field('Respuesta de ChatGPT', pasted),
     h('div', { class: 'row end' }, h('button', { type: 'button', class: 'btn', onclick: review }, 'Revisar tareas'))
   );
 
   if (!configured) {
-    mount(root, h('a', { href: '#mas', class: 'link' }, '← Más'), setupCard(root, setup, categoriesChanged), pasteCard);
+    mount(root, h('a', { href: '#mas', class: 'link' }, icon('left'), 'Más'), setupCard(root, setup, categoriesChanged), pasteCard);
     return;
   }
 
   mount(
     root,
-    h('a', { href: '#mas', class: 'link' }, '← Más'),
+    h('a', { href: '#mas', class: 'link' }, icon('left'), 'Más'),
     h(
       'section',
       { class: 'card pad stack' },
@@ -258,6 +258,6 @@ export async function renderImport(root) {
       h('div', { class: 'row' }, h('a', { class: 'btn primary', href: 'https://chatgpt.com/', target: '_blank', rel: 'noopener noreferrer' }, 'Abrir ChatGPT ↗'))
     ),
     pasteCard,
-    h('p', { class: 'center' }, h('button', { type: 'button', class: 'link small', onclick: () => ((reconfigure = true), renderImport(root)) }, '⚙ Volver a configurar ChatGPT'))
+    h('p', { class: 'center' }, h('button', { type: 'button', class: 'link small', onclick: () => ((reconfigure = true), renderImport(root)) }, icon('settings'), 'Volver a configurar ChatGPT'))
   );
 }

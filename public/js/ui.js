@@ -5,7 +5,7 @@ export function h(tag, attrs = {}, ...children) {
   for (const [k, v] of Object.entries(attrs ?? {})) {
     if (v === undefined || v === null || v === false) continue;
     if (k === 'class') el.className = v;
-    else if (k === 'style' && typeof v === 'object') Object.assign(el.style, v);
+    else if (k === 'style' && typeof v === 'object') for (const [p, x] of Object.entries(v)) p.startsWith('--') ? el.style.setProperty(p, x) : (el.style[p] = x);
     else if (k.startsWith('on') && typeof v === 'function') el.addEventListener(k.slice(2), v);
     else if (k === 'dataset') Object.assign(el.dataset, v);
     else if (v === true) el.setAttribute(k, '');
@@ -32,6 +32,9 @@ export function svg(tag, attrs = {}, ...children) {
   append(el, children);
   return el;
 }
+
+/** Icono de public/icons.svg. Decorativo: el texto o el aria-label van aparte. */
+export const icon = (name) => svg('svg', { class: 'icon', 'aria-hidden': 'true' }, svg('use', { href: `/icons.svg#${name}` }));
 
 export const $ = (sel, root = document) => root.querySelector(sel);
 
@@ -85,7 +88,7 @@ export function sheet(title, content, { onClose, wide = false } = {}) {
   const dlg = h(
     'dialog',
     { class: `sheet${wide ? ' is-wide' : ''}`, 'aria-label': title },
-    h('header', { class: 'sheet-head' }, h('h2', {}, title), h('button', { type: 'button', class: 'icon-btn', 'aria-label': 'Cerrar', onclick: () => close() }, '✕')),
+    h('header', { class: 'sheet-head' }, h('h2', {}, title), h('button', { type: 'button', class: 'icon-btn', 'aria-label': 'Cerrar', onclick: () => close() }, icon('close'))),
     h('div', { class: 'sheet-body' }, content)
   );
   const close = () => {

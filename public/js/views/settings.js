@@ -1,5 +1,5 @@
 // Ajustes: calendarios, avisos y acceso.
-import { h, mount, api, attempt, field, toast, confirmDialog } from '../ui.js';
+import { h, icon, mount, api, attempt, field, toast, confirmDialog } from '../ui.js';
 import { state, emit } from '../state.js';
 import { pushSupported, isStandalone, isIOS, currentSubscription, enablePush, disablePush, testPush } from '../push.js';
 
@@ -85,7 +85,7 @@ async function calendarsCard(root, params) {
   return h(
     'section',
     { class: 'card pad stack' },
-    h('h2', { class: 'card-title' }, '📅 Calendarios'),
+    h('h2', { class: 'card-title' }, icon('calendar'), 'Calendarios'),
     params.get('error') && h('p', { class: 'notice is-error' }, params.get('error')),
     params.get('ok') === 'google' && h('p', { class: 'notice' }, '✓ Google Calendar conectado'),
     info.lastError && h('p', { class: 'notice is-error' }, 'Último error: ', info.lastError.message),
@@ -169,7 +169,7 @@ async function calendarsCard(root, params) {
               renderSettings(root, params);
             },
           },
-          '↻ Sincronizar ahora'
+          icon('repeat'), 'Sincronizar ahora'
         )
       )
   );
@@ -178,7 +178,7 @@ async function calendarsCard(root, params) {
 async function pushCard() {
   const status = h('p', { class: 'muted' });
   const actions = h('div', { class: 'row wrap' });
-  const card = h('section', { class: 'card pad stack' }, h('h2', { class: 'card-title' }, '🔔 Avisos en este dispositivo'), status, actions);
+  const card = h('section', { class: 'card pad stack' }, h('h2', { class: 'card-title' }, icon('bell'), 'Avisos en este dispositivo'), status, actions);
 
   const render = async () => {
     actions.replaceChildren();
@@ -217,7 +217,7 @@ function accessCard() {
   return h(
     'section',
     { class: 'card pad stack' },
-    h('h2', { class: 'card-title' }, '🔒 Acceso'),
+    h('h2', { class: 'card-title' }, icon('lock'), 'Acceso'),
     h(
       'details',
       {},
@@ -255,6 +255,6 @@ function accessCard() {
 
 export async function renderSettings(root, params) {
   const [cal, push] = await Promise.all([calendarsCard(root, params), pushCard()]);
-  mount(root, h('a', { href: '#mas', class: 'link' }, '← Más'), cal, push, accessCard());
+  mount(root, h('a', { href: '#mas', class: 'link' }, icon('left'), 'Más'), cal, push, accessCard());
   void toast;
 }

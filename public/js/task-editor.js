@@ -1,5 +1,5 @@
 // Hoja para crear o editar una tarea.
-import { h, api, sheet, field, attempt, confirmDialog, toast, todayStr, WEEKDAYS, PRIORITIES, describeRule } from './ui.js';
+import { h, icon, api, sheet, field, attempt, confirmDialog, toast, todayStr, WEEKDAYS, PRIORITIES, describeRule } from './ui.js';
 import { state, emit } from './state.js';
 
 const REMINDERS = [
@@ -129,7 +129,7 @@ export function openTaskEditor(task = {}, { occurrenceDate } = {}) {
           {},
           h('input', { type: 'checkbox', checked: s.done, 'aria-label': `Hecho: ${s.title}`, onchange: (e) => (s.done = e.target.checked) }),
           h('input', { type: 'text', value: s.title, maxlength: 200, 'aria-label': 'Paso', oninput: (e) => (s.title = e.target.value) }),
-          h('button', { type: 'button', class: 'icon-btn', 'aria-label': `Quitar ${s.title}`, onclick: () => (subs.splice(i, 1), renderSubs()) }, '✕')
+          h('button', { type: 'button', class: 'icon-btn', 'aria-label': `Quitar ${s.title}`, onclick: () => (subs.splice(i, 1), renderSubs()) }, icon('close'))
         )
       )
     );

@@ -3,6 +3,8 @@
 //  <month-es value="2026-12" optional> → mes + año; .value devuelve AAAA-MM ('' si optional y vacío)
 // Emiten 'change' como un <input> normal.
 
+import { icon } from './ui.js';
+
 const pad = (n) => String(n).padStart(2, '0');
 const isIso = (s) => /^\d{4}-\d{2}-\d{2}$/.test(s);
 const toText = (iso) => (isIso(iso) ? iso.split('-').reverse().join('/') : '');
@@ -32,7 +34,7 @@ class DateEs extends HTMLElement {
     this.native.setAttribute('aria-hidden', 'true');
     this.btn = document.createElement('span');
     this.btn.className = 'date-es-btn';
-    this.btn.textContent = '📅';
+    this.btn.append(icon('calendar'));
     this.btn.append(this.native);
 
     // Al escribir: añade las barras solas (2112 → 21/12/).

@@ -1,5 +1,5 @@
 // Fila de tarea reutilizable (Hoy, Por categoría).
-import { h, api, attempt, toast, PRIORITIES, describeRule, dayLabel } from './ui.js';
+import { h, icon, api, attempt, toast, PRIORITIES, describeRule, dayLabel } from './ui.js';
 import { catColor, catName, emit } from './state.js';
 import { openTaskEditor } from './task-editor.js';
 
@@ -22,10 +22,10 @@ export function taskRow(occ, { showDate = false } = {}) {
     showDate && date && h('span', {}, dayLabel(date)),
     task.due_time && h('span', {}, task.due_time),
     h('span', { class: 'cat-tag' }, h('span', { class: 'dot', style: { background: catColor(task.category_id) } }), catName(task.category_id)),
-    task.priority === 1 && h('span', { class: 'prio-flag' }, '▲ ', PRIORITIES[1]),
-    task.recurrence && h('span', { title: describeRule(task.recurrence) }, '↻ ', describeRule(task.recurrence).split(':')[0]),
-    task.subtasks.length > 0 && h('span', {}, `☑ ${subsDone}/${task.subtasks.length}`),
-    task.remind_min !== null && h('span', { 'aria-label': 'Con aviso' }, '🔔'),
+    task.priority === 1 && h('span', { class: 'prio-flag' }, icon('flag'), PRIORITIES[1]),
+    task.recurrence && h('span', { title: describeRule(task.recurrence) }, icon('repeat'), describeRule(task.recurrence).split(':')[0]),
+    task.subtasks.length > 0 && h('span', { 'aria-label': `${subsDone} de ${task.subtasks.length} pasos` }, icon('list'), `${subsDone}/${task.subtasks.length}`),
+    task.remind_min !== null && h('span', { role: 'img', 'aria-label': 'Con aviso' }, icon('bell')),
     task.status === 'doing' && !task.recurrence && h('span', { class: 'doing-tag' }, 'En curso'),
   ];
 
@@ -59,7 +59,7 @@ export function eventRow(ev) {
       'div',
       { class: 'task-main' },
       h('span', { class: 'task-title' }, ev.title),
-      h('span', { class: 'task-meta' }, h('span', {}, time), h('span', {}, ev.provider === 'google' ? 'Google · ' : 'iCloud · ', ev.calendar_name), ev.location && h('span', {}, '📍 ', ev.location))
+      h('span', { class: 'task-meta' }, h('span', {}, time), h('span', {}, ev.provider === 'google' ? 'Google · ' : 'iCloud · ', ev.calendar_name), ev.location && h('span', {}, icon('pin'), ev.location))
     )
   );
 }

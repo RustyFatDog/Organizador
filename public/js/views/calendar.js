@@ -1,5 +1,5 @@
 // Vista Calendario (FullCalendar): tareas, eventos de Google/iCloud y gastos fijos juntos.
-import { h, mount, api, attempt, sheet, field, toast, confirmDialog, eur, addDays, ymd } from '../ui.js';
+import { h, icon, mount, api, attempt, sheet, field, toast, confirmDialog, eur, addDays, ymd } from '../ui.js';
 import { catColor, emit } from '../state.js';
 import { openTaskEditor } from '../task-editor.js';
 
@@ -55,7 +55,7 @@ async function fetchAll(info, success, failure) {
     for (const f of agenda.fixed) {
       events.push({
         id: `f-${f.id}-${f.date}`,
-        title: `${f.kind === 'expense' ? '💳' : '💶'} ${f.name} · ${eur(f.amount)}`,
+        title: `${f.name} · ${eur(f.amount)}`,
         start: f.date,
         allDay: true,
         classNames: ['ev-fixed'],
@@ -163,7 +163,7 @@ function chooseNew(info) {
       'div',
       { class: 'stack' },
       h('button', { type: 'button', class: 'btn primary block', onclick: () => (close(), openTaskEditor({ due_date: ymd(info.start), due_time: allDay ? '' : start.slice(11, 16), duration_min: allDay ? 60 : Math.max(15, Math.round((endD - info.start) / 60000)) })) }, '✓ Nueva tarea'),
-      h('button', { type: 'button', class: 'btn block', onclick: () => (close(), openExternalEditor(null, { allDay, start, end })) }, '📅 Nuevo evento en Google / iCloud')
+      h('button', { type: 'button', class: 'btn block', onclick: () => (close(), openExternalEditor(null, { allDay, start, end })) }, icon('calendar'), 'Nuevo evento en Google / iCloud')
     )
   );
 }
