@@ -35,7 +35,7 @@ function niceMax(v) {
  */
 export function barChart({ groups, series, stacked = false, format = String, height = 220, title }) {
   const W = chartWidth();
-  const pad = { l: 44, r: 8, t: 12, b: 28 };
+  const pad = { l: 56, r: 8, t: 12, b: 28 };
   const ih = height - pad.t - pad.b;
   const iw = W - pad.l - pad.r;
   const totals = groups.map((g) => (stacked ? series.reduce((s, x) => s + Math.max(0, g.values[x.key] || 0), 0) : Math.max(0, ...series.map((x) => g.values[x.key] || 0))));

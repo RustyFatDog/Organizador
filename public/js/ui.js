@@ -131,8 +131,9 @@ export function confirmDialog(message, { ok = 'Borrar', danger = true } = {}) {
 
 const eurFmt = new Intl.NumberFormat('es-ES', { style: 'currency', currency: 'EUR' });
 export const eur = (cents) => eurFmt.format((cents ?? 0) / 100);
-export const eurShort = (cents) =>
-  Math.abs(cents) >= 100000 ? `${new Intl.NumberFormat('es-ES', { maximumFractionDigits: 1 }).format(cents / 100000)} k€` : eurFmt.format(Math.round(cents / 100));
+const eurInt = new Intl.NumberFormat('es-ES', { style: 'currency', currency: 'EUR', maximumFractionDigits: 0 });
+/** Sin céntimos, para los ejes de las gráficas. */
+export const eurShort = (cents) => eurInt.format(cents / 100);
 
 /** "12,50" | "12.50" | "1.234,56" → céntimos */
 export function parseEuros(text) {

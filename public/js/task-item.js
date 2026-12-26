@@ -7,7 +7,7 @@ export async function toggleDone(task, date, done) {
   const r = await attempt(() => api(`tasks/${task.id}/done`, { method: 'POST', body: { date, done } }));
   if (r) {
     emit('tasks');
-    if (done) toast(`¡Hecho! ${task.title}`, { action: 'Deshacer', onAction: () => toggleDone(task, date, false) });
+    if (done) toast(`Hecha: ${task.title}`, { action: 'Deshacer', onAction: () => toggleDone(task, date, false) });
   }
 }
 

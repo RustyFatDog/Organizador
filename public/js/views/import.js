@@ -184,7 +184,7 @@ function setupCard(root, setup, categoriesChanged) {
             onclick: () => {
               localStorage.setItem(SETUP_KEY, JSON.stringify({ mode, key: categoriesKey(state.categories) }));
               reconfigure = false;
-              toast('¡Listo! Ya solo tienes que contarle tus tareas a ChatGPT');
+              toast('Ya solo tienes que contarle tus tareas a ChatGPT');
               renderImport(root);
             },
           },

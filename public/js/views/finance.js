@@ -364,7 +364,7 @@ function goalsSection() {
             } catch (err) {
               return toast(err.message, { error: true });
             }
-            if (await save(() => api(`finance/goals/${g.id}/contribute`, { method: 'POST', body: { amount: v * sign } }), sign > 0 ? '¡Aportación guardada!' : 'Retirada guardada')) close();
+            if (await save(() => api(`finance/goals/${g.id}/contribute`, { method: 'POST', body: { amount: v * sign } }), sign > 0 ? 'Aportación guardada' : 'Retirada guardada')) close();
           },
         },
         field('Importe (€)', amount),
@@ -399,7 +399,7 @@ function goalsSection() {
                 'p',
                 { class: 'muted small' },
                 pct >= 1
-                  ? '¡Objetivo conseguido!'
+                  ? 'Objetivo conseguido'
                   : [`Faltan ${eur(left)}`, g.deadline && ` · para el ${g.deadline.split('-').reverse().join('/')}`, perMonth && ` · unos ${eur(perMonth)} al mes`, g.account_id && ` · saldo de ${accName(g.account_id)}`]
               ),
               !g.account_id && pct < 1 && h('button', { type: 'button', class: 'btn block', onclick: () => contribute(g) }, '+ Aportar')

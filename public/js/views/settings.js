@@ -203,7 +203,7 @@ async function pushCard() {
     actions.append(
       sub
         ? h('button', { type: 'button', class: 'btn', onclick: () => attempt(disablePush, 'Avisos desactivados').then(render) }, 'Desactivar')
-        : h('button', { type: 'button', class: 'btn primary', onclick: () => attempt(enablePush, '¡Avisos activados!').then(render) }, 'Activar avisos'),
+        : h('button', { type: 'button', class: 'btn primary', onclick: () => attempt(enablePush, 'Avisos activados').then(render) }, 'Activar avisos'),
       sub && h('button', { type: 'button', class: 'btn ghost', onclick: () => attempt(testPush, 'Aviso de prueba enviado') }, 'Enviar prueba')
     );
   };

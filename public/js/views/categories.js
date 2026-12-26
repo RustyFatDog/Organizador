@@ -140,7 +140,7 @@ export async function renderCategories(root, params) {
       : h('p', { class: 'empty' }, 'Cuando completes tareas verás aquí tus estadísticas.'),
 
     h('h2', { class: 'section-title' }, 'Herramientas'),
-    h('a', { class: 'btn block', href: '#importar' }, icon('sparkles'), 'Organizar tareas con ChatGPT'),
+    h('a', { class: 'btn block', href: '#importar' }, icon('note'), 'Organizar tareas con ChatGPT'),
     h('h2', { class: 'section-title' }, 'Configuración'),
     h('a', { class: 'btn block', href: '#ajustes' }, icon('settings'), 'Ajustes, calendarios y avisos')
   );

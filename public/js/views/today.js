@@ -43,8 +43,8 @@ export async function renderToday(root) {
     h(
       'li',
       { class: 'event-row fixed-row' },
-      h('span', { class: 'event-bar', 'aria-hidden': 'true' }),
-      h('a', { class: 'task-main', href: '#ahorro/fijos' }, h('span', { class: 'task-title' }, icon('card'), ' ', f.name), h('span', { class: 'task-meta' }, h('span', {}, f.kind === 'expense' ? 'Pago' : 'Cobro', ' · ', eur(f.amount))))
+      icon('card'),
+      h('a', { class: 'task-main', href: '#ahorro/fijos' }, h('span', { class: 'task-title' }, f.name), h('span', { class: 'task-meta' }, h('span', {}, f.kind === 'expense' ? 'Pago' : 'Cobro', ' · ', eur(f.amount))))
     );
 
   const dayBlock = (d, data, { big = false } = {}) => {
@@ -70,7 +70,7 @@ export async function renderToday(root) {
 
   const pct = totalToday ? Math.round((doneToday / totalToday) * 100) : 0;
   const date = parseYmd(t).toLocaleDateString('es-ES', { weekday: 'long', day: 'numeric', month: 'long' });
-  const summary = !totalToday ? 'Sin tareas para hoy' : doneToday === totalToday ? '¡Todo hecho por hoy!' : `${doneToday} de ${totalToday} tareas hechas`;
+  const summary = !totalToday ? 'Sin tareas para hoy' : doneToday === totalToday ? 'Todo hecho por hoy' : doneToday ? `${doneToday} de ${totalToday} tareas hechas` : totalToday === 1 ? '1 tarea por hacer' : `${totalToday} tareas por hacer`;
   const hero = h(
     'section',
     { class: 'today-hero', 'aria-label': 'Resumen de hoy' },
@@ -84,7 +84,7 @@ export async function renderToday(root) {
       )
   );
 
-  // Tira de la semana: un punto por cada cosa del día (máximo 3); al tocar un día se baja hasta él.
+  // Tira de la semana: un trazo por cada cosa del día (máximo 4); al tocar un día se baja hasta él.
   const strip = h(
     'div',
     { class: 'week-strip', role: 'group', 'aria-label': 'Próximos 7 días' },
@@ -102,7 +102,7 @@ export async function renderToday(root) {
         },
         h('span', { class: 'strip-wd' }, day.toLocaleDateString('es-ES', { weekday: 'short' })),
         h('span', { class: 'strip-num' }, day.getDate()),
-        h('span', { class: 'strip-dots' }, colors.slice(0, 3).map((c) => h('i', { style: { background: c } })))
+        h('span', { class: 'strip-dots' }, colors.slice(0, 4).map((c) => h('i', { style: { background: c } })))
       );
     })
   );
@@ -115,8 +115,7 @@ export async function renderToday(root) {
   const overdueOpen = root.querySelector('.overdue')?.open;
   mount(
     root,
-    hero,
-    strip,
+    h('div', { class: 'planner' }, hero, strip),
     agenda.overdue.length > 0 &&
       h(
         'details',
@@ -128,7 +127,7 @@ export async function renderToday(root) {
     upcoming.some(Boolean) && h('h2', { class: 'section-title' }, 'Próximos días'),
     upcoming,
     undatedPending.length > 0 && h('section', { class: 'day-block' }, h('h2', { class: 'day-title' }, 'Sin fecha'), h('ul', { class: 'list' }, undatedPending.map((task) => taskRow(task)))),
-    h('a', { class: 'btn block chatgpt-link', href: '#importar' }, icon('sparkles'), 'Organizar mis tareas con ChatGPT')
+    h('a', { class: 'btn block chatgpt-link', href: '#importar' }, icon('note'), 'Organizar mis tareas con ChatGPT')
   );
 }
 
