@@ -9,7 +9,7 @@
   --accent: #3b2821;
   --accent-soft: #f1e7da;
   --on-accent: #f8efe2;
-  --marker: #cfe8d5; /* subrayador de lo ahorrado */
+  --marker: #ecd9c2; /* subrayador de lo ahorrado */
   --cover: #3b2821;
   --on-cover: #f8efe2;
   --cover-muted: #d9c7b2;
@@ -44,7 +44,7 @@
     --accent: #ecd9c2;
     --accent-soft: #3a302a;
     --on-accent: #2d2521;
-    --marker: #2f5a43;
+    --marker: #644a3c;
     --danger: #ef7a6c;
     --pos: #6cc696;
     --neg: #ec8f74;
@@ -67,6 +67,7 @@
   --border: color-mix(in srgb, var(--cover) 18%, #fff);
   --accent: var(--cover);
   --accent-soft: color-mix(in srgb, var(--cover) 13%, #fff);
+  --marker: color-mix(in srgb, var(--cover) 24%, #fff);
   --on-accent: var(--on-cover);
   --on-cover: color-mix(in srgb, var(--cover) 8%, #fff);
   --cover-muted: color-mix(in srgb, var(--cover) 24%, #fff);
@@ -81,6 +82,7 @@
     --border: color-mix(in srgb, var(--cover) 20%, #363636);
     --accent: color-mix(in srgb, var(--cover) 22%, #fff);
     --accent-soft: color-mix(in srgb, var(--cover) 24%, #2a2a2a);
+    --marker: color-mix(in srgb, var(--cover) 65%, #777);
     --on-accent: color-mix(in srgb, var(--cover) 25%, #1f1f1f);
   }
 }
