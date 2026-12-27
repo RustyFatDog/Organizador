@@ -2,6 +2,7 @@
 import { h, icon, mount, api, attempt, sheet, field, toast, confirmDialog, eur, addDays, ymd } from '../ui.js';
 import { catColor, emit } from '../state.js';
 import { openTaskEditor } from '../task-editor.js';
+import { renderWeek } from './week.js';
 
 let calendar = null;
 let calInfo = null;
@@ -199,28 +200,30 @@ async function onMove(info) {
   else calendar?.refetchEvents();
 }
 
-export async function renderCalendar(root) {
+export async function renderCalendar(root, sub) {
+  calendar?.destroy();
+  calendar = null;
+  await loadCalInfo();
+  const tab = (id, name) => h('a', { class: `subtab${id === (sub ?? '') ? ' is-active' : ''}`, href: `#calendario${id && `/${id}`}`, 'aria-current': id === (sub ?? '') ? 'page' : undefined }, name);
+  const tabs = h('nav', { class: 'subtabs', 'aria-label': 'Calendario' }, tab('', 'Semana'), tab('mes', 'Mes y día'));
+  const notice = !calInfo.accounts?.length && h('p', { class: 'notice' }, 'Aún no has conectado Google Calendar ni iCloud. ', h('a', { href: '#ajustes' }, 'Conectar calendarios'));
+  if (sub !== 'mes') return renderWeek(root, { tabs, notice, openEvent: openExternalEditor });
   if (!window.FullCalendar) {
     mount(root, h('p', { class: 'empty' }, 'No se pudo cargar el calendario.'));
     return;
   }
-  await loadCalInfo();
   const narrow = window.matchMedia('(max-width: 700px)').matches;
   const el = h('div', { class: 'calendar-wrap' });
-  const hasAccounts = calInfo.accounts?.length > 0;
-  mount(root, 
-    !hasAccounts && h('p', { class: 'notice' }, 'Aún no has conectado Google Calendar ni iCloud. ', h('a', { href: '#ajustes' }, 'Conectar calendarios')),
-    el
-  );
-  calendar?.destroy();
+  mount(root, tabs, notice, el);
+  const savedView = localStorage.getItem('calView');
   calendar = new window.FullCalendar.Calendar(el, {
     locale: 'es',
     firstDay: 1,
     height: 'auto',
-    initialView: localStorage.getItem('calView') || (narrow ? 'listWeek' : 'dayGridMonth'),
-    headerToolbar: narrow ? { left: 'prev,next today', center: '', right: 'dayGridMonth,timeGridDay,listWeek' } : { left: 'prev,next today', center: 'title', right: 'dayGridMonth,timeGridWeek,timeGridDay,listWeek' },
+    initialView: savedView && savedView !== 'listWeek' ? savedView : 'dayGridMonth',
+    headerToolbar: narrow ? { left: 'prev,next today', center: '', right: 'dayGridMonth,timeGridDay' } : { left: 'prev,next today', center: 'title', right: 'dayGridMonth,timeGridWeek,timeGridDay' },
     footerToolbar: narrow ? { center: 'title' } : false,
-    buttonText: { today: 'Hoy', month: 'Mes', week: 'Semana', day: 'Día', list: 'Lista' },
+    buttonText: { today: 'Hoy', month: 'Mes', week: 'Semana', day: 'Día' },
     nowIndicator: true,
     selectable: true,
     selectMirror: true,
@@ -232,7 +235,6 @@ export async function renderCalendar(root) {
     scrollTime: '07:30:00',
     eventTimeFormat: { hour: '2-digit', minute: '2-digit', hour12: false },
     slotLabelFormat: { hour: '2-digit', minute: '2-digit', hour12: false },
-    noEventsContent: 'No hay nada en estas fechas',
     events: fetchAll,
     select: (info) => {
       calendar.unselect();

@@ -46,11 +46,11 @@ const inRound = (x, y, x0, y0, w, h, r) => {
 
 // Muestra en coordenadas de 512; fullBleed = sin esquinas (iOS las redondea solo).
 function sample(x, y, fullBleed) {
-  const bg = [0xf1, 0xea, 0xdc];
+  const bg = [0x3b, 0x28, 0x21];
   if (!fullBleed && !inRound(x, y, 0, 0, 512, 512, 112)) return [0, 0, 0, 0];
   let c = bg;
-  if (segDist(x, y, 112, 348, 400, 348) <= 36) c = [0xf0, 0xb9, 0x3a];
-  if (Math.min(segDist(x, y, 144, 252, 220, 328), segDist(x, y, 220, 328, 376, 164)) <= 26) c = [0x26, 0x36, 0x4f];
+  if (segDist(x, y, 112, 348, 400, 348) <= 36) c = [0xc9, 0x71, 0x4b];
+  if (Math.min(segDist(x, y, 144, 252, 220, 328), segDist(x, y, 220, 328, 376, 164)) <= 26) c = [0xf8, 0xef, 0xe2];
   return [...c, 255];
 }
 

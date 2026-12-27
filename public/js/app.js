@@ -14,7 +14,7 @@ import { initPush } from './push.js';
 
 const ROUTES = {
   hoy: { title: 'Hoy', render: (root) => renderToday(root), areas: ['tasks', 'calendar', 'finance'] },
-  calendario: { title: 'Calendario', render: (root) => renderCalendar(root), areas: [] },
+  calendario: { title: 'Calendario', render: (root, sub) => renderCalendar(root, sub), areas: ['tasks', 'calendar', 'finance'] },
   tablero: { title: 'Tablero', render: (root) => renderBoard(root), areas: ['tasks'] },
   ahorro: { title: 'Ahorro', render: (root, sub) => renderFinance(root, sub), areas: ['finance'], nav: 'ahorro' },
   mas: { title: 'Más', render: (root, _sub, params) => renderCategories(root, params), areas: ['tasks'] },
@@ -68,7 +68,7 @@ window.addEventListener('hashchange', () => render());
 
 onChange((area) => {
   if (!current) return;
-  if (current.name === 'calendario') return refreshCalendar();
+  if (current.name === 'calendario' && current.sub === 'mes') return refreshCalendar();
   if (ROUTES[current.name].areas.includes(area)) {
     if (current.name === 'ahorro') renderFinance(main, null, true).catch(() => {});
     else render({ quiet: true });

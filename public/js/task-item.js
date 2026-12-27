@@ -11,6 +11,15 @@ export async function toggleDone(task, date, done) {
   }
 }
 
+export const taskCheck = (task, date, done) =>
+  h('input', {
+    type: 'checkbox',
+    class: 'task-check',
+    checked: done,
+    'aria-label': `Marcar "${task.title}" como ${done ? 'pendiente' : 'hecha'}`,
+    onchange: (e) => toggleDone(task, date, e.target.checked),
+  });
+
 /** occ: { task, date, done } o una tarea suelta (sin fecha o vista por categoría). */
 export function taskRow(occ, { showDate = false } = {}) {
   const task = occ.task ?? occ;
@@ -32,13 +41,7 @@ export function taskRow(occ, { showDate = false } = {}) {
   return h(
     'li',
     { class: `task-row${done ? ' is-done' : ''} prio-${task.priority}`, style: { '--cat': catColor(task.category_id) } },
-    h('input', {
-      type: 'checkbox',
-      class: 'task-check',
-      checked: done,
-      'aria-label': `Marcar "${task.title}" como ${done ? 'pendiente' : 'hecha'}`,
-      onchange: (e) => toggleDone(task, date, e.target.checked),
-    }),
+    taskCheck(task, date, done),
     h(
       'button',
       { type: 'button', class: 'task-main', onclick: () => openTaskEditor(task, { occurrenceDate: occ.date }) },

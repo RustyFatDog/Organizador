@@ -1,15 +1,19 @@
 :root {
-  /* papel y tinta */
-  --bg: #f7f4ee;
-  --surface: #fdfbf7;
-  --surface-2: #efe9df;
-  --text: #1f1b16;
-  --muted: #6a6155;
-  --border: rgb(31 27 22 / 12%);
-  --accent: #26364f;
-  --accent-soft: #e8e2d6;
-  --on-accent: #fdfbf7;
-  --marker: #f7d774; /* subrayador: el día de hoy y lo ahorrado */
+  /* tapa de cuero, papel y bandas pastel */
+  --bg: #fffdf9;
+  --surface: #ffffff;
+  --surface-2: #f5eee4;
+  --text: #2d2521;
+  --muted: #6d625a;
+  --border: #e4ddd3;
+  --accent: #3b2821;
+  --accent-soft: #f1e7da;
+  --on-accent: #f8efe2;
+  --marker: #cfe8d5; /* subrayador de lo ahorrado */
+  --cover: #3b2821;
+  --on-cover: #f8efe2;
+  --cover-muted: #d9c7b2;
+  --band: 26%; /* cuánto color de la categoría lleva una banda */
   --danger: #b03a2e;
   --pos: #24704a;
   --neg: #a8432c;
@@ -22,7 +26,7 @@
   --critical: #b8382c;
   --warning-text: #875a00;
   --radius: 16px;
-  --shadow: 0 1px 2px rgb(31 27 22 / 5%);
+  --shadow: none;
   --nav-h: 64px;
   --serif: "New York", Georgia, ui-serif, serif;
   color-scheme: light dark;
@@ -30,16 +34,17 @@
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --bg: #161513;
-    --surface: #1c1a18;
-    --surface-2: #262421;
-    --text: #efe9de;
-    --muted: #aaa398;
-    --border: rgb(239 233 222 / 11%);
-    --accent: #e9dfcb;
-    --accent-soft: #302d28;
-    --on-accent: #1f1b16;
-    --marker: #77601f;
+    --band: 38%;
+    --bg: #1a1614;
+    --surface: #221d1a;
+    --surface-2: #2f2824;
+    --text: #f3eadf;
+    --muted: #b3a698;
+    --border: #3a322d;
+    --accent: #ecd9c2;
+    --accent-soft: #3a302a;
+    --on-accent: #2d2521;
+    --marker: #2f5a43;
     --danger: #ef7a6c;
     --pos: #6cc696;
     --neg: #ec8f74;
@@ -64,7 +69,7 @@ body {
 }
 button, input, select, textarea { font: inherit; color: inherit; }
 /* Títulos con la letra de imprenta del sistema (New York en iPhone y Mac). */
-h1, .hero-date { font-family: var(--serif); }
+h1, .week-day h2, .day-title, .section-title { font-family: var(--serif); }
 h1, h2, h3 { font-weight: 500; }
 @media (hover: hover) { .btn:not(.primary):hover, .task-main:hover, .cat-link:hover, .tx-row:hover, .budget-row:hover { background: var(--surface-2); } .btn.primary:hover, .fab:hover { opacity: .9; } }
 .icon { width: 1.25em; height: 1.25em; flex: none; vertical-align: -.25em; }
@@ -80,9 +85,11 @@ code { font-size: .9em; background: var(--surface-2); padding: 1px 4px; border-r
 
 /* ---------- estructura ---------- */
 .page { max-width: 980px; margin: 0 auto; padding: 0 16px calc(var(--nav-h) + 96px + env(safe-area-inset-bottom)); }
-.topbar { padding: max(16px, env(safe-area-inset-top)) 0 8px; position: sticky; top: 0; background: var(--bg); z-index: 4; }
-.topbar h1 { margin: 0; font-size: 2rem; letter-spacing: -.02em; }
-main { outline: none; transition: opacity .15s; }
+/* La tapa llega de lado a lado: border-image pinta fuera de la caja sin crear desplazamiento. */
+.topbar, .cover { background: var(--cover); color: var(--on-cover); border-image: conic-gradient(var(--cover) 0 0) fill 0 / 0 / 0 100vw; }
+.topbar { padding: max(16px, env(safe-area-inset-top)) 0 8px; position: sticky; top: 0; z-index: 4; }
+.topbar h1 { margin: 0; font-size: 2rem; font-weight: 400; line-height: 1.25; }
+main { outline: none; padding-top: 12px; transition: opacity .15s; }
 main.is-loading { opacity: .5; }
 
 .nav {
@@ -107,6 +114,7 @@ main.is-loading { opacity: .5; }
   .nav {
     inset: 0 auto 0 0; width: 220px; height: auto; flex-direction: column; justify-content: flex-start;
     gap: 4px; padding: 20px 12px; border-top: 0; border-right: 1px solid var(--border);
+    background: var(--surface); backdrop-filter: none; -webkit-backdrop-filter: none;
   }
   .nav-brand { display: flex; align-items: center; gap: 12px; font-weight: 600; padding: 0 12px 20px; }
   .nav-item { flex: none; flex-direction: row; justify-content: flex-start; gap: 12px; font-size: 1rem; padding: 12px 12px; border-radius: 10px; }
@@ -221,27 +229,56 @@ input:disabled, select:disabled, textarea:disabled { opacity: .7; }
 .day-title.big { font-size: 1.25rem; }
 .day-block { scroll-margin-top: 72px; }
 
-/* ---------- resumen de hoy ---------- */
-.planner { background: var(--surface); border: 1px solid var(--border); border-radius: 20px; margin: 8px 0 12px; overflow: hidden; }
-.today-hero { display: flex; align-items: center; gap: 16px; padding: 20px; }
-.today-hero p { margin: 0; }
-.hero-date { font-size: 1.5rem; font-weight: 500; line-height: 1.25; }
-.hero-date::first-letter { text-transform: uppercase; }
-.today-hero .hero-sub { margin-top: 4px; color: var(--muted); }
-.ring { position: relative; width: 64px; height: 64px; flex: none; display: grid; place-items: center; font-weight: 500; font-size: 0.875rem; font-variant-numeric: tabular-nums; }
-.ring svg { position: absolute; inset: 0; transform: rotate(-90deg); }
-.ring circle { fill: none; stroke: var(--surface-2); stroke-width: 3; }
-.ring .ring-value { stroke: var(--accent); stroke-linecap: round; }
-/* La semana, como una página de agenda: una columna por día y un trazo de rotulador por cosa pendiente. */
-.week-strip { display: grid; grid-template-columns: repeat(7, 1fr); border-top: 1px solid var(--border); }
-.strip-day { display: flex; flex-direction: column; align-items: center; gap: 4px; min-height: 104px; padding: 12px 4px; border: 0; background: none; cursor: pointer; }
-.strip-day + .strip-day { border-left: 1px solid var(--border); }
-.strip-day:disabled { cursor: default; color: var(--muted); }
-.strip-wd { font-size: 0.75rem; color: var(--muted); }
-.strip-num { min-width: 32px; padding: 0 4px; border-radius: 4px; font-size: 1.125rem; font-weight: 500; line-height: 28px; text-align: center; font-variant-numeric: tabular-nums; }
-.strip-day.is-today .strip-num { background: var(--marker); }
-.strip-dots { display: flex; flex-direction: column; gap: 4px; width: 100%; max-width: 48px; }
-.strip-dots i { height: 4px; border-radius: 2px; }
+/* ---------- tapa del día y de la semana ---------- */
+.cover { margin-top: -12px; padding-bottom: 12px; }
+.cover-sub { display: flex; flex-wrap: wrap; align-items: center; gap: 0 12px; margin: 0; min-height: 44px; color: var(--cover-muted); }
+.cover-link { min-height: 44px; padding: 0 4px; border: 0; background: none; color: var(--on-cover); text-decoration: underline; text-underline-offset: 4px; cursor: pointer; }
+.cover :focus-visible { outline-color: var(--on-cover); }
+.week-strip { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; }
+.strip-day { display: flex; flex-direction: column; align-items: center; min-height: 64px; padding: 8px 0; border: 0; border-radius: 8px; background: none; color: var(--on-cover); cursor: pointer; }
+.strip-day[aria-pressed="true"] { background: var(--on-cover); color: var(--cover); }
+.strip-wd { font-size: 0.75rem; }
+.strip-num { font-size: 1.125rem; font-weight: 500; line-height: 24px; font-variant-numeric: tabular-nums; }
+.strip-dots { display: flex; gap: 4px; min-height: 6px; }
+.strip-dots i { width: 6px; height: 6px; border-radius: 50%; background: color-mix(in srgb, var(--cat) 55%, #fff); }
+.strip-day[aria-pressed="true"] .strip-dots i { background: var(--cat); }
+.week-nav { display: flex; align-items: center; justify-content: space-between; }
+.week-nav .icon-btn { color: var(--on-cover); }
+.week-nav .icon-btn:hover { background: rgb(255 255 255 / 10%); }
+.week-nav + .subtabs { margin-top: 12px; }
+
+/* ---------- el día por horas ---------- */
+.hours { list-style: none; margin: 0 -16px; padding: 0; }
+.cover + .overdue { margin: 12px 0; }
+.hour { display: flex; align-items: center; min-height: 44px; padding-right: 8px; border-bottom: 1px solid var(--border); }
+.hour.is-busy { background: color-mix(in srgb, var(--cat) var(--band), var(--bg)); }
+.hour-main { flex: 1; min-width: 0; display: flex; align-items: center; gap: 8px; min-height: 44px; padding: 8px 8px 8px 16px; border: 0; background: none; color: inherit; text-align: left; }
+button.hour-main { cursor: pointer; }
+.hour-time { width: 48px; flex: none; font-size: 0.875rem; color: color-mix(in srgb, var(--text) 78%, transparent); font-variant-numeric: tabular-nums; }
+.hour-title { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.hour .prio-flag { color: var(--text); }
+.hour.is-done .hour-title { text-decoration: line-through; }
+.hour .task-check { --ring: color-mix(in srgb, var(--text) 70%, transparent); }
+@media (min-width: 900px) { .hours { margin: 0; } }
+
+/* ---------- la semana ---------- */
+.week { list-style: none; margin: 0; padding: 0; }
+.week-day { padding: 8px 0 4px; border-bottom: 1px solid var(--border); }
+.week-day h2 { display: flex; gap: 8px; margin: 0; font-size: 0.875rem; font-weight: 400; color: var(--muted); }
+.week-day.is-today h2 { color: var(--text); font-weight: 600; }
+.marks { display: flex; flex-wrap: wrap; gap: 0 12px; }
+.marks p { margin: 0; line-height: 32px; font-size: 0.875rem; color: var(--muted); }
+/* El subrayado es más bajo que la zona táctil. */
+.mark { display: inline-flex; align-items: center; min-height: 44px; max-width: 100%; padding: 0; border: 0; background: none; color: inherit; text-align: left; text-decoration: none; cursor: pointer; }
+.mark > span { padding: 2px 4px; overflow-wrap: anywhere; background: color-mix(in srgb, var(--cat) var(--band), var(--bg)); -webkit-box-decoration-break: clone; box-decoration-break: clone; }
+.mark.is-done > span { text-decoration: line-through; }
+.habits { width: 100%; margin: 20px 0; border-collapse: collapse; table-layout: fixed; }
+.habits th { padding: 0; font-weight: 400; text-align: left; overflow-wrap: anywhere; }
+.habits thead th { font-size: 0.75rem; color: var(--muted); }
+.habits thead th:first-child { font: 400 1rem var(--serif); color: var(--text); }
+.habits thead th + th, .habits td { width: 32px; padding: 0; text-align: center; }
+.habits abbr { text-decoration: none; }
+.habits .task-check { width: 32px; margin: 0; }
 
 .overdue summary { display: flex; align-items: center; gap: 12px; min-height: 48px; padding: 0 16px; border-radius: var(--radius); background: color-mix(in srgb, var(--critical) 10%, var(--surface)); list-style: none; }
 .overdue summary::-webkit-details-marker { display: none; }
@@ -251,10 +288,13 @@ input:disabled, select:disabled, textarea:disabled { opacity: .7; }
 .overdue .list { margin-top: 8px; }
 
 .task-row, .event-row { display: flex; align-items: center; gap: 4px; padding-left: 12px; position: relative; }
-/* Área táctil de 44 px; el círculo visible mide 26. */
-.task-check { appearance: none; -webkit-appearance: none; width: 44px; height: 44px; margin: 0 -4px 0 -4px; display: grid; place-items: center; flex: none; cursor: pointer; border-radius: 50%; --ring: color-mix(in srgb, var(--cat, var(--accent)) 80%, var(--text)); }
-.task-check::before { content: ""; width: 26px; height: 26px; box-sizing: border-box; border: 2px solid var(--ring); border-radius: 50%; transition: background-color .15s; }
-.task-check:checked::before { background: color-mix(in srgb, var(--cat, #26364f) 80%, #000) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3.500' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 12.500l4 4L18 8'/%3E%3C/svg%3E") center / 20px no-repeat; }
+/* Área táctil de 44 px; la casilla visible mide 24. */
+.task-check { appearance: none; -webkit-appearance: none; width: 44px; height: 44px; margin: 0 -4px; display: grid; place-items: center; flex: none; cursor: pointer; border-radius: 8px; --ring: color-mix(in srgb, var(--cat, var(--accent)) 70%, var(--text)); }
+.task-check::before { content: ""; width: 24px; height: 24px; box-sizing: border-box; border: 1.5px solid var(--ring); border-radius: 6px; }
+.task-check:checked::before { background: color-mix(in srgb, var(--cat, var(--accent)) var(--band), var(--bg)); }
+.task-check::after { content: ""; grid-area: 1 / 1; width: 10px; height: 6px; margin-top: -4px; border: solid var(--text); border-width: 0 0 2px 2px; transform: rotate(-45deg); opacity: 0; }
+.task-check:checked::after { opacity: 1; }
+.task-check::before { grid-area: 1 / 1; }
 .task-main { flex: 1; min-width: 0; text-align: left; background: none; border: 0; padding: 12px 12px 12px 8px; display: flex; flex-direction: column; gap: 4px; cursor: pointer; color: inherit; text-decoration: none; }
 .task-title { font-weight: 500; overflow-wrap: anywhere; }
 .task-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; font-size: 0.875rem; color: var(--muted); }

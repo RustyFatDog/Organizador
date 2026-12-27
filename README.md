@@ -3,7 +3,7 @@
 Organizador personal para el iPhone y el ordenador:
 
 - **Tareas** de Trabajo, Deporte y Ocio. Puedes crear más categorías y elegir su color. Cada tarea puede tener prioridad, subtareas, repeticiones (por ejemplo, lunes, miércoles y viernes) y un aviso en el móvil.
-- **Vistas:** Hoy, Calendario (mes, semana, día y lista), Tablero (Pendiente / En curso / Hecho) y Por categoría, además de estadísticas.
+- **Vistas:** Hoy (el día por horas), Calendario (semana, mes y día), Tablero (Pendiente / En curso / Hecho) y Por categoría, además de estadísticas.
 - **Calendarios:** se sincroniza en los dos sentidos con **Google Calendar** y con el **Calendario de Apple (iCloud)**. Tus eventos aparecen junto a tus tareas y las tareas con fecha aparecen en esos calendarios. Si mueves o renombras la tarea en Google o en el iPhone, el cambio también llega a la app. Desde la app también puedes crear, mover y borrar eventos de Google o iCloud.
 - **Ahorro:** varias cuentas con traspasos entre ellas, gastos e ingresos, presupuesto mensual por categoría (con aviso al llegar al 80 % y al pasarte), objetivos de ahorro, gastos e ingresos fijos que se apuntan solos y salen en el calendario, y gráficas mensuales y anuales.
 - Se usa como app desde la pantalla de inicio del iPhone (PWA), con notificaciones push.
@@ -57,7 +57,7 @@ Si el proxy no está en la misma máquina ni en la red local del contenedor, añ
 
 Funciona también con la **versión gratuita** de ChatGPT.
 
-**Configuración (solo una vez).** En la app, ve a **Hoy → ✨ Organizar mis tareas con ChatGPT**, pulsa **Copiar instrucciones** y pégalas en ChatGPT en uno de estos dos sitios:
+**Configuración (solo una vez).** En la app, ve a **Hoy → Organizar mis tareas con ChatGPT**, pulsa **Copiar instrucciones** y pégalas en ChatGPT en uno de estos dos sitios:
 - **Proyecto** (recomendado): crea un proyecto "Nicole Organizada" y pega las instrucciones en sus *Instrucciones*. Solo afectan a los chats de ese proyecto.
 - **Personalización**: pégalas en las instrucciones personalizadas de ChatGPT. Se aplican en cualquier chat cuyo mensaje empiece por "Tareas:".
 

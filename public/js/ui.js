@@ -146,6 +146,7 @@ export function parseEuros(text) {
 
 export const centsToInput = (c) => (c ? (c / 100).toFixed(2).replace('.', ',') : '');
 
+export const cap = (s) => s.charAt(0).toUpperCase() + s.slice(1);
 export const pad = (n) => String(n).padStart(2, '0');
 export const ymd = (d) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
 export const parseYmd = (s) => {
