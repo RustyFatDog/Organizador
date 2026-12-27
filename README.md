@@ -100,6 +100,7 @@ Google pide que cada app tenga su propio "ID de cliente". Es gratis y solo hay q
 
 - **Tareas:** con la antelación que elijas. Las tareas sin hora avisan a las `REMINDER_HOUR` (09:00).
 - **Gastos e ingresos fijos:** avisan el día del pago a las `REMINDER_HOUR`.
+- **Resumen de la mañana:** un aviso con las tareas, los eventos y los pagos del día. Llega a las 08:00; en **Ajustes** cambias la hora o lo quitas. Los días sin nada no llega.
 - **Presupuestos:** avisan al llegar al 80 % y al pasarte del límite.
 
 ## Probar en Windows

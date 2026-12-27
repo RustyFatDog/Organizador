@@ -1,6 +1,7 @@
 import express from 'express';
 import { bus } from './events.js';
-import { addDays, isYmd, monthOf, today } from './dates.js';
+import { addDays, isHm, isYmd, monthOf, today } from './dates.js';
+import { getSetting, setSetting } from './db.js';
 import * as tasks from './tasks.js';
 import * as finance from './finance.js';
 
@@ -117,6 +118,16 @@ api.post('/finance/goals/:id/contribute', wrap((req, res) => {
   return g ? res.json({ goal: g }) : notFound(res);
 }));
 api.delete('/finance/goals/:id', (req, res) => (finance.deleteGoal(id(req)) ? res.status(204).end() : notFound(res)));
+
+// ---------- resumen de la mañana ----------
+
+api.get('/morning-summary', (_req, res) => res.json({ time: getSetting('morning_summary', '08:00') }));
+api.put('/morning-summary', wrap((req, res) => {
+  const time = req.body?.time;
+  if (time !== '' && !isHm(time)) throw new Error('Hora no válida');
+  setSetting('morning_summary', time);
+  res.json({ time });
+}));
 
 // ---------- tiempo real ----------
 

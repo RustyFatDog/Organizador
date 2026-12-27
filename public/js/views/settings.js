@@ -210,9 +210,17 @@ async function calendarsCard(root, params) {
 }
 
 async function pushCard() {
+  const { time } = await api('/api/morning-summary');
+  const hours = ['06:00', '06:30', '07:00', '07:30', '08:00', '08:30', '09:00', '09:30', '10:00'];
+  const summary = h(
+    'select',
+    { onchange: (e) => attempt(() => api('/api/morning-summary', { method: 'PUT', body: { time: e.target.value } }), 'Guardado') },
+    h('option', { value: '' }, 'No enviar'),
+    hours.map((t) => h('option', { value: t, selected: t === time }, `A las ${t}`))
+  );
   const status = h('p', { class: 'muted' });
   const actions = h('div', { class: 'row wrap' });
-  const card = h('section', { class: 'card pad stack' }, h('h2', { class: 'card-title' }, icon('bell'), 'Avisos en este dispositivo'), status, actions);
+  const card = h('section', { class: 'card pad stack' }, h('h2', { class: 'card-title' }, icon('bell'), 'Avisos en este dispositivo'), status, actions, field('Resumen de la mañana', summary), h('p', { class: 'muted small' }, 'Un aviso con las tareas, los eventos y los pagos del día. Si no hay nada, no llega.'));
 
   const render = async () => {
     actions.replaceChildren();
@@ -238,7 +246,7 @@ async function pushCard() {
       sub
         ? h('button', { type: 'button', class: 'btn', onclick: () => attempt(disablePush, 'Avisos desactivados').then(render) }, 'Desactivar')
         : h('button', { type: 'button', class: 'btn primary', onclick: () => attempt(enablePush, 'Avisos activados').then(render) }, 'Activar avisos'),
-      sub && h('button', { type: 'button', class: 'btn ghost', onclick: () => attempt(testPush, 'Aviso de prueba enviado') }, 'Enviar prueba')
+      sub ? h('button', { type: 'button', class: 'btn ghost', onclick: () => attempt(testPush, 'Aviso de prueba enviado') }, 'Enviar prueba') : ''
     );
   };
   await render();

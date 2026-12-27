@@ -1,5 +1,5 @@
 /** Avisos programados: tareas, gastos fijos y presupuestos. Se revisa cada minuto. */
-import { db } from './db.js';
+import { db, getSetting } from './db.js';
 import { bus } from './events.js';
 import { addDays, localDateTime, monthOf, today } from './dates.js';
 import { occurrences } from './tasks.js';
@@ -18,6 +18,52 @@ function once(key, fn) {
 
 function due(at, now) {
   return now >= at && now - at < LATE_LIMIT_MS;
+}
+
+const MAX_LINES = 6; // el iPhone recorta los avisos largos
+const count = (n, one, many) => n && `${n} ${n === 1 ? one : many}`;
+
+/** Aviso con las tareas pendientes, los eventos y los fijos del día, o null si no hay nada. */
+export function morningSummary(date) {
+  const dayStart = localDateTime(date);
+  const dayEnd = localDateTime(addDays(date, 1));
+  const pending = occurrences(date, date).filter((o) => !o.done);
+  const events = db
+    .prepare('SELECT e.title, e.start, e.end, e.all_day FROM cal_events e JOIN calendars c ON c.id = e.calendar_id WHERE c.visible = 1')
+    .all()
+    .filter((e) =>
+      e.all_day
+        ? e.start <= date && e.end > date
+        : new Date(e.start) < dayEnd && (new Date(e.start) >= dayStart || new Date(e.end) > dayStart)
+    );
+  const fixed = finance.recurringBetween(date, date);
+
+  const lines = [
+    ...pending.map((o) => ({ time: o.task.due_time, text: o.task.title })),
+    ...events.map((e) => ({
+      time: e.all_day || new Date(e.start) < dayStart ? null : new Date(e.start).toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit' }),
+      text: e.title || '(sin título)',
+    })),
+  ]
+    .sort((a, b) => (a.time ?? '99').localeCompare(b.time ?? '99')) // lo que no tiene hora, al final
+    .map((l) => `${l.time ? l.time + ' ' : ''}${l.text.slice(0, 60)}`)
+    .concat(fixed.map((r) => `${r.kind === 'expense' ? 'Pago' : 'Cobro'}: ${r.name}, ${eur(r.amount)}`));
+  if (!lines.length) return null;
+
+  const pays = fixed.filter((r) => r.kind === 'expense').length;
+  const counts = [
+    count(pending.length, 'tarea', 'tareas'),
+    count(events.length, 'evento', 'eventos'),
+    count(pays, 'pago', 'pagos'),
+    count(fixed.length - pays, 'cobro', 'cobros'),
+  ].filter(Boolean);
+  const shown = lines.length > MAX_LINES ? [...lines.slice(0, MAX_LINES - 1), `y ${lines.length - MAX_LINES + 1} más`] : lines;
+  return {
+    title: `Hoy: ${new Intl.ListFormat('es').format(counts)}`,
+    body: shown.join('\n'),
+    tag: 'morning',
+    url: '/#hoy',
+  };
 }
 
 export async function checkReminders(now = new Date()) {
@@ -50,6 +96,15 @@ export async function checkReminders(now = new Date()) {
         url: '/#ahorro/fijos',
       })
     );
+  }
+
+  // Resumen de la mañana. La hora va en la clave para que cambiarla valga ya para hoy.
+  const at = getSetting('morning_summary', '08:00');
+  if (at && due(localDateTime(t, at), now)) {
+    await once(`morning:${t}:${at}`, () => {
+      const message = morningSummary(t);
+      return message && notifyAll(message);
+    });
   }
 }
 
