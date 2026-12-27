@@ -1,5 +1,5 @@
 // Fila de tarea reutilizable (Hoy, Por categoría).
-import { h, icon, api, attempt, toast, PRIORITIES, describeRule, dayLabel } from './ui.js';
+import { h, icon, api, attempt, toast, PRIORITIES, describeRule, dayLabel, ymd } from './ui.js';
 import { catColor, catName, emit } from './state.js';
 import { openTaskEditor } from './task-editor.js';
 
@@ -24,11 +24,12 @@ export const taskCheck = (task, date, done) =>
 export function taskRow(occ, { showDate = false } = {}) {
   const task = occ.task ?? occ;
   const date = occ.date ?? task.due_date;
+  const series = !occ.task && task.recurrence; // la serie entera, sin un día concreto que marcar
   const done = occ.task ? occ.done : task.status === 'done';
   const subsDone = task.subtasks.filter((s) => s.done).length;
 
   const meta = [
-    showDate && date && h('span', {}, dayLabel(date)),
+    showDate && date && !series && h('span', {}, dayLabel(date)),
     task.due_time && h('span', {}, task.due_time),
     h('span', { class: 'cat-tag' }, h('span', { class: 'dot', style: { background: catColor(task.category_id) } }), catName(task.category_id)),
     task.priority === 1 && h('span', { class: 'prio-flag' }, icon('flag'), PRIORITIES[1]),
@@ -41,7 +42,7 @@ export function taskRow(occ, { showDate = false } = {}) {
   return h(
     'li',
     { class: `task-row${done ? ' is-done' : ''} prio-${task.priority}`, style: { '--cat': catColor(task.category_id) } },
-    taskCheck(task, date, done),
+    series ? h('span', { class: 'task-series' }, icon('repeat')) : taskCheck(task, date, done),
     h(
       'button',
       { type: 'button', class: 'task-main', onclick: () => openTaskEditor(task, { occurrenceDate: occ.date }) },
@@ -51,7 +52,7 @@ export function taskRow(occ, { showDate = false } = {}) {
   );
 }
 
-export function eventRow(ev) {
+export function eventRow(ev, { showDate = false } = {}) {
   const start = new Date(ev.start);
   const time = ev.all_day ? 'Todo el día' : start.toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit' });
   return h(
@@ -62,7 +63,7 @@ export function eventRow(ev) {
       'div',
       { class: 'task-main' },
       h('span', { class: 'task-title' }, ev.title),
-      h('span', { class: 'task-meta' }, h('span', {}, time), h('span', {}, ev.provider === 'google' ? 'Google · ' : 'iCloud · ', ev.calendar_name), ev.location && h('span', {}, icon('pin'), ev.location))
+      h('span', { class: 'task-meta' }, showDate && h('span', {}, dayLabel(ev.all_day ? ev.start : ymd(start))), h('span', {}, time), h('span', {}, ev.provider === 'google' ? 'Google · ' : 'iCloud · ', ev.calendar_name), ev.location && h('span', {}, icon('pin'), ev.location))
     )
   );
 }

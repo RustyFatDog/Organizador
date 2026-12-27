@@ -9,6 +9,7 @@ import { renderBoard } from './views/board.js';
 import { renderCategories } from './views/categories.js';
 import { renderFinance, openTransactionEditor, financeData } from './views/finance.js';
 import { renderSettings } from './views/settings.js';
+import { renderSearch } from './views/search.js';
 import { renderImport } from './views/import.js';
 import { initPush } from './push.js';
 
@@ -18,6 +19,7 @@ const ROUTES = {
   tablero: { title: 'Tablero', render: (root) => renderBoard(root), areas: ['tasks'] },
   ahorro: { title: 'Ahorro', render: (root, sub) => renderFinance(root, sub), areas: ['finance'], nav: 'ahorro' },
   mas: { title: 'Más', render: (root, _sub, params) => renderCategories(root, params), areas: ['tasks'] },
+  buscar: { title: 'Buscar', render: (root) => renderSearch(root), areas: ['tasks', 'calendar', 'finance'] },
   importar: { title: 'Desde ChatGPT', render: (root) => renderImport(root), areas: [], nav: 'mas' },
   ajustes: { title: 'Ajustes', render: (root, _sub, params) => renderSettings(root, params), areas: ['calendar'], nav: 'mas' },
 };

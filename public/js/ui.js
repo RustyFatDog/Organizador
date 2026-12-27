@@ -171,6 +171,7 @@ export function dayLabel(s, { long = false } = {}) {
   if (s === addDays(t, 1)) return 'Mañana';
   if (s === addDays(t, -1)) return 'Ayer';
   const opts = long ? { weekday: 'long', day: 'numeric', month: 'long' } : { weekday: 'short', day: 'numeric', month: 'short' };
+  if (Math.abs(parseYmd(s) - Date.now()) > 180 * 86400000) opts.year = 'numeric'; // lejos de hoy, el año evita dudas
   const txt = parseYmd(s).toLocaleDateString('es-ES', opts);
   return txt.charAt(0).toUpperCase() + txt.slice(1);
 }

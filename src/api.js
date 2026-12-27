@@ -4,6 +4,7 @@ import { addDays, isHm, isYmd, monthOf, today } from './dates.js';
 import { getSetting, setSetting } from './db.js';
 import * as tasks from './tasks.js';
 import * as finance from './finance.js';
+import { search } from './search.js';
 
 export const api = express.Router();
 api.use(express.json({ limit: '100kb' }));
@@ -73,6 +74,8 @@ api.get('/agenda', (req, res) => {
 });
 
 api.get('/stats', (req, res) => res.json(tasks.stats(Math.min(26, Math.max(1, Number(req.query.weeks) || 8)))));
+
+api.get('/search', (req, res) => res.json(search(String(req.query.q ?? '').slice(0, 100))));
 
 // ---------- ahorro ----------
 

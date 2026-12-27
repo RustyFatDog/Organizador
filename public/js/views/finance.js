@@ -16,6 +16,10 @@ const ACCOUNT_TYPES = { corriente: 'Cuenta corriente', ahorro: 'Ahorro', efectiv
 let month = monthStr();
 let data = null;
 
+export async function loadFinance() {
+  data ??= await api(`finance?month=${month}`);
+}
+
 const accName = (id) => data.accounts.find((a) => a.id === id)?.name ?? '—';
 const cat = (id) => data.categories.find((c) => c.id === id);
 
@@ -187,6 +191,25 @@ async function summarySection() {
   ];
 }
 
+/** Fila de un movimiento. Fuera de Ahorro, llama antes a loadFinance(). */
+export function transactionRow(t, { showDate = false } = {}) {
+  const c = cat(t.category_id);
+  const sign = t.kind === 'expense' ? '−' : t.kind === 'income' ? '+' : '';
+  const label = t.kind === 'transfer' ? `${accName(t.account_id)} → ${accName(t.to_account_id)}` : t.note || c?.name || (t.kind === 'expense' ? 'Gasto' : 'Ingreso');
+  const meta = t.kind === 'transfer' ? ['Traspaso'] : [c?.name ?? 'Sin categoría', accName(t.account_id)];
+  return h(
+    'li',
+    {},
+    h(
+      'button',
+      { type: 'button', class: 'tx-row', onclick: () => openTransactionEditor(t) },
+      h('span', { class: 'dot', style: { background: t.kind === 'transfer' ? '#9aa3a0' : c?.color ?? '#9aa3a0' } }),
+      h('span', { class: 'grow' }, h('span', { class: 'block' }, label, t.recurring_id && [' ', icon('repeat')]), h('span', { class: 'muted small' }, [showDate && dayLabel(t.date), ...meta].filter(Boolean).join(' · '))),
+      h('span', { class: `tx-amount ${t.kind === 'expense' ? 'neg' : t.kind === 'income' ? 'pos' : ''}` }, sign, eur(t.amount))
+    )
+  );
+}
+
 async function movementsSection(root) {
   const { transactions } = await api(`finance/transactions?month=${month}`);
   if (!transactions.length) return [h('p', { class: 'empty' }, 'No hay movimientos en ', monthLabel(month).toLowerCase(), '. ', h('button', { type: 'button', class: 'link', onclick: () => openTransactionEditor({}) }, 'Apuntar uno'))];
@@ -204,22 +227,7 @@ async function movementsSection(root) {
       h(
         'ul',
         { class: 'list' },
-        list.map((t) => {
-          const c = cat(t.category_id);
-          const sign = t.kind === 'expense' ? '−' : t.kind === 'income' ? '+' : '';
-          const label = t.kind === 'transfer' ? `${accName(t.account_id)} → ${accName(t.to_account_id)}` : t.note || c?.name || (t.kind === 'expense' ? 'Gasto' : 'Ingreso');
-          return h(
-            'li',
-            {},
-            h(
-              'button',
-              { type: 'button', class: 'tx-row', onclick: () => openTransactionEditor(t) },
-              h('span', { class: 'dot', style: { background: t.kind === 'transfer' ? '#9aa3a0' : c?.color ?? '#9aa3a0' } }),
-              h('span', { class: 'grow' }, h('span', { class: 'block' }, label, t.recurring_id && [' ', icon('repeat')]), h('span', { class: 'muted small' }, t.kind === 'transfer' ? 'Traspaso' : [c?.name ?? 'Sin categoría', accName(t.account_id)].join(' · '))),
-              h('span', { class: `tx-amount ${t.kind === 'expense' ? 'neg' : t.kind === 'income' ? 'pos' : ''}` }, sign, eur(t.amount))
-            )
-          );
-        })
+        list.map((t) => transactionRow(t))
       )
     )
   );
