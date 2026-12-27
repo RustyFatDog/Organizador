@@ -1,4 +1,4 @@
-// Ajustes: calendarios, avisos y acceso.
+// Ajustes: color, calendarios, avisos y acceso.
 import { h, icon, mount, api, attempt, field, toast, confirmDialog } from '../ui.js';
 import { state, emit } from '../state.js';
 import { pushSupported, isStandalone, isIOS, currentSubscription, enablePush, disablePush, testPush } from '../push.js';
@@ -10,6 +10,40 @@ function timeAgo(sqlDate) {
   if (min < 1) return 'ahora mismo';
   if (min < 60) return `hace ${min} min`;
   return d.toLocaleString('es-ES', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
+}
+
+// Los demás tonos salen de este en styles.css. Contraste medido en claro y oscuro: mídelo también si añades alguno.
+const THEMES = [
+  ['Chocolate', ''],
+  ['Burdeos', '#6b2233'],
+  ['Frambuesa', '#9c3560'],
+  ['Terracota', '#8f4428'],
+  ['Bosque', '#24473a'],
+  ['Petróleo', '#17505a'],
+  ['Noche', '#22375a'],
+  ['Lavanda', '#5d4a8a'],
+];
+
+function colorCard() {
+  return h(
+    'section',
+    { class: 'card pad', 'aria-labelledby': 'color-title' },
+    h('h2', { class: 'card-title', id: 'color-title' }, 'Color de la app'),
+    h(
+      'div',
+      { class: 'themes', role: 'radiogroup', 'aria-labelledby': 'color-title' },
+      THEMES.map(([name, color]) =>
+        h(
+          'label',
+          { class: 'theme', style: { '--swatch': color || '#3b2821' } },
+          h('input', { type: 'radio', name: 'app-color', class: 'sr-only', checked: window.appTheme.get() === color, onchange: () => window.appTheme.set(color) }),
+          h('span', { class: 'theme-swatch' }, icon('check')),
+          name
+        )
+      )
+    ),
+    h('p', { class: 'muted small' }, 'Se guarda en este dispositivo')
+  );
 }
 
 async function calendarsCard(root, params) {
@@ -255,6 +289,6 @@ function accessCard() {
 
 export async function renderSettings(root, params) {
   const [cal, push] = await Promise.all([calendarsCard(root, params), pushCard()]);
-  mount(root, h('a', { href: '#mas', class: 'link' }, icon('left'), 'Más'), cal, push, accessCard());
+  mount(root, h('a', { href: '#mas', class: 'link' }, icon('left'), 'Más'), colorCard(), cal, push, accessCard());
   void toast;
 }

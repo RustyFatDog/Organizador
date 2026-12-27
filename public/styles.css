@@ -58,6 +58,33 @@
   }
 }
 
+/* Color elegido en Ajustes: papel, bordes y botones salen de --cover. */
+:root[data-theme] {
+  --bg: color-mix(in srgb, var(--cover) 2%, #fff);
+  --surface-2: color-mix(in srgb, var(--cover) 8%, #fff);
+  --text: color-mix(in srgb, var(--cover) 25%, #1f1f1f);
+  --muted: color-mix(in srgb, var(--cover) 30%, #666);
+  --border: color-mix(in srgb, var(--cover) 18%, #fff);
+  --accent: var(--cover);
+  --accent-soft: color-mix(in srgb, var(--cover) 13%, #fff);
+  --on-accent: var(--on-cover);
+  --on-cover: color-mix(in srgb, var(--cover) 8%, #fff);
+  --cover-muted: color-mix(in srgb, var(--cover) 24%, #fff);
+}
+@media (prefers-color-scheme: dark) {
+  :root[data-theme] {
+    --bg: color-mix(in srgb, var(--cover) 8%, #151515);
+    --surface: color-mix(in srgb, var(--cover) 12%, #1c1c1c);
+    --surface-2: color-mix(in srgb, var(--cover) 16%, #292929);
+    --text: color-mix(in srgb, var(--cover) 6%, #f5f5f5);
+    --muted: color-mix(in srgb, var(--cover) 14%, #bdbdbd);
+    --border: color-mix(in srgb, var(--cover) 20%, #363636);
+    --accent: color-mix(in srgb, var(--cover) 22%, #fff);
+    --accent-soft: color-mix(in srgb, var(--cover) 24%, #2a2a2a);
+    --on-accent: color-mix(in srgb, var(--cover) 25%, #1f1f1f);
+  }
+}
+
 * { box-sizing: border-box; }
 html { -webkit-text-size-adjust: 100%; }
 body {
@@ -399,6 +426,14 @@ button.hour-main { cursor: pointer; }
 main[data-view="ajustes"] > .card { margin-top: 16px; }
 .accounts { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 16px; }
 .cal-list { list-style: none; margin: 0; padding: 0 0 0 4px; }
+
+.themes { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px 8px; margin-bottom: 12px; }
+.theme { display: grid; justify-items: center; gap: 4px; position: relative; font-size: 0.75rem; cursor: pointer; }
+.theme-swatch { display: grid; place-items: center; width: 100%; max-width: 72px; height: 48px; border-radius: 12px; background: var(--swatch); color: #fff; border: 1px solid var(--border); font-size: 1.25rem; }
+.theme-swatch .icon { opacity: 0; }
+.theme input:checked + .theme-swatch { outline: 2px solid var(--text); outline-offset: 2px; }
+.theme input:checked + .theme-swatch .icon { opacity: 1; }
+.theme input:focus-visible + .theme-swatch { outline: 2px solid var(--accent); outline-offset: 4px; }
 
 /* ---------- hoja modal ---------- */
 dialog.sheet {
