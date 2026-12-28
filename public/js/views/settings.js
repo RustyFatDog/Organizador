@@ -14,7 +14,7 @@ function timeAgo(sqlDate) {
 
 // Los demás tonos salen de este en styles.css. Contraste medido en claro y oscuro: mídelo también si añades alguno.
 const THEMES = [
-  ['Chocolate', ''],
+  ['Chocolate', '#3b2821'],
   ['Burdeos', '#6b2233'],
   ['Frambuesa', '#9c3560'],
   ['Terracota', '#8f4428'],
@@ -35,7 +35,7 @@ function colorCard() {
       THEMES.map(([name, color]) =>
         h(
           'label',
-          { class: 'theme', style: { '--swatch': color || '#3b2821' } },
+          { class: 'theme', style: { '--swatch': color } },
           h('input', { type: 'radio', name: 'app-color', class: 'sr-only', checked: window.appTheme.get() === color, onchange: () => window.appTheme.set(color) }),
           h('span', { class: 'theme-swatch' }, icon('check')),
           name

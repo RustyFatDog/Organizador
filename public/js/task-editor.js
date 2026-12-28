@@ -1,6 +1,9 @@
 // Hoja para crear o editar una tarea.
-import { h, icon, api, sheet, field, attempt, confirmDialog, toast, todayStr, WEEKDAYS, PRIORITIES, describeRule } from './ui.js';
-import { state, emit } from './state.js';
+import { h, icon, api, sheet, field, attempt, confirmDialog, toast, todayStr, pad, WEEKDAYS, PRIORITIES, describeRule } from './ui.js';
+import { state, emit, catColor } from './state.js';
+import { loadDays } from './days.js';
+import { lasts, trackRange } from './hours.js';
+import { timedItems, track, trackAxis } from './track.js';
 
 const REMINDERS = [
   ['', 'Sin aviso'],
@@ -35,15 +38,17 @@ export function openTaskEditor(task = {}, { occurrenceDate } = {}) {
     ...task,
   };
 
-  const title = h('input', { type: 'text', value: t.title, placeholder: 'Ej.: Ir a correr', required: true, maxlength: 200, autocomplete: 'off' });
+  const title = h('input', { type: 'text', value: t.title, placeholder: 'Ej.: Ir a correr', required: true, maxlength: 200, autocomplete: 'off', class: 'title-input' });
   const notes = h('textarea', { rows: 2, placeholder: 'Notas (opcional)' }, t.notes);
 
-  const category = h(
-    'select',
-    {},
-    h('option', { value: '' }, 'Sin categoría'),
-    state.categories.map((c) => h('option', { value: c.id, selected: c.id === t.category_id }, c.name))
-  );
+  let catId = t.category_id;
+  const category = h('div', { class: 'cat-buttons', role: 'radiogroup', 'aria-label': 'Categoría' });
+  const renderCategory = () =>
+    category.replaceChildren(
+      ...[...state.categories, { id: null, name: 'Ninguna' }].map((c) =>
+        h('button', { type: 'button', class: 'cat-button', role: 'radio', 'aria-checked': String(c.id === catId), style: { '--cat': catColor(c.id) }, onclick: () => ((catId = c.id), renderCategory(), drawDay()) }, c.name)
+      )
+    );
   const priority = h('div', { class: 'segmented', role: 'radiogroup', 'aria-label': 'Prioridad' });
   let prio = t.priority;
   const renderPrio = () =>
@@ -65,6 +70,44 @@ export function openTaskEditor(task = {}, { occurrenceDate } = {}) {
   if (![15, 30, 45, 60, 90, 120, 180, 240].includes(t.duration_min)) duration.append(h('option', { value: t.duration_min, selected: true }, `${t.duration_min} min`));
   const remind = h('select', {}, REMINDERS.map(([v, l]) => h('option', { value: v, selected: String(t.remind_min ?? '') === v }, l)));
   const sync = h('input', { type: 'checkbox', checked: t.sync_calendar !== false });
+
+  // La cinta del día elegido: lo que ya hay y dónde cae esta tarea.
+  const dayTrack = h('div');
+  const slider = h('input', { type: 'range', step: 15, 'aria-label': 'Hora de inicio' });
+  const clash = h('p', { class: 'small', role: 'status' });
+  const dayBox = h('div', { class: 'day-box' }, dayTrack, slider, clash);
+  let others = null; // lo que ya hay ese día, sin contar esta tarea; null si no se sabe
+  const drawDay = () => {
+    const [hh, mm] = time.value.split(':').map(Number);
+    const start = hh * 60 + mm;
+    const mine = time.value ? { title: '', color: catColor(catId), from: start, to: Math.min(1440, start + Number(duration.value)), mine: true } : null;
+    const all = [...(others ?? []), ...(mine ? [mine] : [])];
+    const range = trackRange(all);
+    dayTrack.replaceChildren(track(all, range), trackAxis(range));
+    slider.min = range.lo;
+    slider.max = Math.min(range.hi, 1425);
+    slider.value = mine ? start : 720;
+    slider.setAttribute('aria-valuetext', time.value || 'Sin hora');
+    const hit = mine && others?.find((o) => o.from < mine.to && o.to > mine.from);
+    clash.className = `small ${hit ? 'neg' : mine && others ? 'pos' : 'muted'}`;
+    clash.textContent = !mine ? 'Sin hora. Mueve la barra para ponérsela.' : hit ? `Coincide con ${hit.title}` : `${others ? 'Hueco libre, dura' : 'Dura'} ${lasts(Number(duration.value))}`;
+  };
+  const loadDay = async () => {
+    const day = date.value;
+    others = null;
+    drawDay();
+    if (!day) return;
+    const { byDay } = await loadDays(day, day).catch(() => ({ byDay: new Map() }));
+    if (day !== date.value) return; // ya se ha elegido otro día
+    others = byDay.has(day) ? timedItems(day, byDay.get(day)).filter((i) => !t.id || i.occ?.task.id !== t.id) : null;
+    drawDay();
+  };
+  slider.addEventListener('input', () => {
+    time.value = `${pad(Math.floor(slider.value / 60))}:${pad(slider.value % 60)}`;
+    update();
+  });
+  duration.addEventListener('change', drawDay);
+  date.addEventListener('change', loadDay);
 
   // Repetición
   const rule = t.recurrence ? { ...t.recurrence } : null;
@@ -135,7 +178,7 @@ export function openTaskEditor(task = {}, { occurrenceDate } = {}) {
     );
   renderSubs();
 
-  const dateBlock = h('div', { class: 'stack' }, h('div', { class: 'grid-2' }, field('Fecha', date), field('Hora (opcional)', time)), h('div', { class: 'grid-2' }, field('Duración', duration), field('Aviso', remind)));
+  const dateBlock = h('div', { class: 'stack' }, h('div', { class: 'grid-2' }, field('Fecha', date), field('Hora (opcional)', time)), dayBox, h('div', { class: 'grid-2' }, field('Duración', duration), field('Aviso', remind)));
   const repeatBlock = h('div', { class: 'stack' }, field('Repetir', freq), ruleExtra);
   const syncRow = h('label', { class: 'check' }, sync, h('span', {}, 'Mostrar en mi calendario de Google / Apple'));
 
@@ -144,6 +187,7 @@ export function openTaskEditor(task = {}, { occurrenceDate } = {}) {
     repeatBlock.hidden = !hasDate.checked;
     syncRow.hidden = !hasDate.checked;
     duration.disabled = !time.value;
+    drawDay();
     ruleExtra.hidden = !freq.value;
     weekdayBox.hidden = freq.value !== 'weekly';
     const unit = { daily: 'día(s)', weekly: 'semana(s)', monthly: 'mes(es)', yearly: 'año(s)' }[freq.value] ?? '';
@@ -155,7 +199,7 @@ export function openTaskEditor(task = {}, { occurrenceDate } = {}) {
     const out = {
       title: title.value.trim(),
       notes: notes.value,
-      category_id: category.value ? Number(category.value) : null,
+      category_id: catId,
       priority: prio,
       due_date: hasDate.checked ? date.value || null : null,
       due_time: hasDate.checked && time.value ? time.value : null,
@@ -188,12 +232,13 @@ export function openTaskEditor(task = {}, { occurrenceDate } = {}) {
         }
       },
     },
-    field('Título', title),
-    notes,
-    h('div', { class: 'grid-2' }, field('Categoría', category), h('div', { class: 'field' }, h('span', { class: 'field-label' }, 'Prioridad'), priority)),
+    field('Qué', title),
+    category,
     h('label', { class: 'check' }, hasDate, h('span', {}, 'Tiene fecha')),
     dateBlock,
     repeatBlock,
+    h('div', { class: 'field' }, h('span', { class: 'field-label' }, 'Prioridad'), priority),
+    notes,
     syncRow,
     h('div', { class: 'field' }, h('span', { class: 'field-label' }, 'Subtareas'), subList, h('div', { class: 'row' }, newSub, h('button', { type: 'button', class: 'btn', onclick: addSub }, 'Añadir'))),
     h(
@@ -245,7 +290,9 @@ export function openTaskEditor(task = {}, { occurrenceDate } = {}) {
       h('button', { type: 'submit', class: 'btn primary' }, isNew ? 'Crear tarea' : 'Guardar')
     )
   );
+  renderCategory();
   update();
   const { close } = sheet(isNew ? 'Nueva tarea' : 'Editar tarea', form);
+  loadDay(); // con la hoja ya abierta: date-es no da su valor antes
   if (isNew) setTimeout(() => title.focus(), 50);
 }

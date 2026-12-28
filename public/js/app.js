@@ -16,7 +16,7 @@ import { initPush } from './push.js';
 const ROUTES = {
   hoy: { title: 'Hoy', render: (root) => renderToday(root), areas: ['tasks', 'calendar', 'finance'] },
   calendario: { title: 'Calendario', render: (root, sub) => renderCalendar(root, sub), areas: ['tasks', 'calendar', 'finance'] },
-  tablero: { title: 'Tablero', render: (root) => renderBoard(root), areas: ['tasks'] },
+  tablero: { title: 'Tablero', render: (root) => renderBoard(root), areas: ['tasks'], nav: 'mas' },
   ahorro: { title: 'Ahorro', render: (root, sub) => renderFinance(root, sub), areas: ['finance'], nav: 'ahorro' },
   mas: { title: 'Más', render: (root, _sub, params) => renderCategories(root, params), areas: ['tasks'] },
   buscar: { title: 'Buscar', render: (root) => renderSearch(root), areas: ['tasks', 'calendar', 'finance'] },
@@ -75,6 +75,11 @@ onChange((area) => {
     if (current.name === 'ahorro') renderFinance(main, null, true).catch(() => {});
     else render({ quiet: true });
   }
+});
+
+// Al volver a la app, la línea de «ahora» (y el día) se ponen al día.
+document.addEventListener('visibilitychange', () => {
+  if (!document.hidden && current?.name === 'hoy') render({ quiet: true });
 });
 
 $('#fab').addEventListener('click', async () => {

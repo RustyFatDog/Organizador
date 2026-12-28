@@ -146,34 +146,47 @@ async function summarySection() {
   const expenses = s.expenses.filter((c) => c.spent > 0).sort((a, b) => b.spent - a.spent);
   const monthsShort = ['E', 'F', 'M', 'A', 'M', 'J', 'J', 'A', 'S', 'O', 'N', 'D'];
 
+  const goals = data.goals.filter((g) => !g.done);
+
   return [
     h(
-      'div',
-      { class: 'stat-tiles' },
-      h(
-        'div',
-        { class: 'tile hero' },
-        h('span', { class: 'tile-label' }, 'Ahorrado este mes'),
-        h('span', { class: 'tile-value' }, eur(s.saved)),
-        rate !== null && h('span', { class: 'tile-sub' }, `${rate} % de lo ingresado`)
-      ),
-      h('div', { class: 'tile' }, h('span', { class: 'tile-label' }, 'Ingresos'), h('span', { class: 'tile-value' }, eur(s.income))),
-      h('div', { class: 'tile' }, h('span', { class: 'tile-label' }, 'Gastos'), h('span', { class: 'tile-value' }, eur(s.expense))),
-      h('div', { class: 'tile' }, h('span', { class: 'tile-label' }, 'Saldo total'), h('span', { class: 'tile-value' }, eur(totalBalance)), h('span', { class: 'tile-sub' }, `${data.accounts.filter((a) => !a.archived).length} cuentas`))
+      'section',
+      { class: 'savings', 'aria-label': 'Ahorro del mes' },
+      h('p', {}, 'Ahorrado este mes', h('strong', {}, eur(s.saved))),
+      // La cinta es lo ingresado: un tramo por gasto y, al final, lo que queda.
+      (s.income > 0 || s.expense > 0) &&
+        h(
+          'div',
+          { class: 'ribbon', 'aria-hidden': 'true' },
+          expenses.map((c) => h('i', { class: 'is-done', style: { flexGrow: c.spent, '--cat': c.color } })),
+          s.saved > 0 && h('i', { class: 'is-saved', style: { flexGrow: s.saved } }, rate >= 20 && `${rate} %`)
+        ),
+      h('div', { class: 'row between' }, h('span', {}, 'Gastos ', h('b', {}, eur(s.expense))), h('span', {}, 'Ingresos ', h('b', {}, eur(s.income))))
     ),
-    s.pendingFixed.length > 0 &&
-      h(
-        'div',
-        { class: 'card pad' },
-        h('h3', { class: 'card-title' }, 'Fijos que faltan este mes'),
-        h('ul', { class: 'mini-list' }, s.pendingFixed.map((f) => h('li', { class: 'row between' }, h('span', {}, dayLabel(f.date), ' · ', f.name), h('span', { class: f.kind === 'expense' ? 'neg' : 'pos' }, f.kind === 'expense' ? '−' : '+', eur(f.amount)))))
-      ),
     h(
       'div',
       { class: 'card pad' },
-      h('h3', { class: 'card-title' }, 'Gasto por categoría'),
-      expenses.length ? hbarList(expenses.map((c) => ({ label: c.name, value: c.spent, color: c.color, extra: s.expense ? `${Math.round((c.spent / s.expense) * 100)} %` : '' })), { format: eur }) : h('p', { class: 'empty small' }, 'Aún no hay gastos este mes.')
+      h('h3', { class: 'sr-only' }, 'Gasto por categoría'),
+      expenses.length
+        ? hbarList(expenses.map((c) => ({ label: c.name, value: c.spent, color: c.color, max: c.budget || s.expense, extra: c.budget ? `de ${eur(c.budget)}` : `${Math.round((c.spent / s.expense) * 100)} % del gasto` })), { format: eur })
+        : h('p', { class: 'empty small' }, 'Aún no hay gastos este mes.')
     ),
+    s.pendingFixed.length > 0 &&
+      h(
+        'section',
+        {},
+        h('h3', { class: 'day-title' }, 'Falta este mes'),
+        h('ul', { class: 'mini-list' }, s.pendingFixed.map((f) => h('li', { class: 'row between' }, h('span', {}, dayLabel(f.date), ' · ', f.name), h('span', { class: f.kind === 'expense' ? 'neg' : 'pos' }, f.kind === 'expense' ? '−' : '+', eur(f.amount)))))
+      ),
+    goals.map((g) =>
+      h(
+        'a',
+        { class: 'goal-line', href: '#ahorro/objetivos' },
+        h('span', { class: 'row between' }, h('strong', {}, g.name), h('span', { class: 'muted' }, `${eurShort(g.progress)} de ${eurShort(g.target)}`)),
+        h('span', { class: 'ribbon', 'aria-hidden': 'true' }, Array.from({ length: 10 }, (_, i) => h('i', { class: g.progress / g.target >= (i + 1) / 10 ? 'is-saved' : undefined })))
+      )
+    ),
+    h('div', { class: 'tile' }, h('span', { class: 'tile-label' }, 'Saldo total'), h('span', { class: 'tile-value' }, eur(totalBalance)), h('span', { class: 'tile-sub' }, `${data.accounts.filter((a) => !a.archived).length} cuentas`)),
     h(
       'div',
       { class: 'card pad' },

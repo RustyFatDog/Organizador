@@ -130,7 +130,7 @@ export function hbarList(items, { format = String, max } = {}) {
         'li',
         {},
         h('div', { class: 'row between' }, h('span', { class: 'hbar-label' }, h('span', { class: 'dot', style: { background: i.color } }), i.label), h('span', { class: 'hbar-value' }, format(i.value), i.extra ? h('span', { class: 'muted' }, ' ', i.extra) : '')),
-        h('div', { class: 'hbar-track' }, h('span', { class: `hbar-fill${i.status ? ' is-' + i.status : ''}`, style: { width: `${Math.min(100, (i.value / top) * 100)}%`, background: i.status ? undefined : i.color } }))
+        h('div', { class: 'hbar-track' }, h('span', { class: `hbar-fill${i.status ? ' is-' + i.status : ''}`, style: { width: `${Math.min(100, (i.value / (i.max ?? top)) * 100)}%`, background: i.status ? undefined : i.color } }))
       )
     )
   );

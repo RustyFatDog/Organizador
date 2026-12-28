@@ -42,6 +42,9 @@ app.use((req, res, next) => {
 });
 app.use('/vendor/fullcalendar', express.static(path.join(import.meta.dirname, 'node_modules', 'fullcalendar'), { maxAge: '7d' }));
 app.use('/vendor/fullcalendar-core', express.static(path.join(import.meta.dirname, 'node_modules', '@fullcalendar', 'core'), { maxAge: '7d' }));
+for (const font of ['bricolage-grotesque', 'figtree']) {
+  app.use('/vendor/fonts', express.static(path.join(import.meta.dirname, 'node_modules', '@fontsource-variable', font, 'files'), { maxAge: '7d' }));
+}
 // no-cache: el navegador revalida (304) y siempre usa la última versión tras actualizar la app.
 app.use(express.static(pub, { index: 'index.html', setHeaders: (res) => res.set('Cache-Control', 'no-cache') }));
 

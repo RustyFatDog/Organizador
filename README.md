@@ -3,7 +3,7 @@
 Organizador personal para el iPhone y el ordenador:
 
 - **Tareas** de Trabajo, Deporte y Ocio. Puedes crear más categorías y elegir su color. Cada tarea puede tener prioridad, subtareas, repeticiones (por ejemplo, lunes, miércoles y viernes) y un aviso en el móvil.
-- **Vistas:** Hoy (el día por horas), Calendario (semana, mes y día), Tablero (Pendiente / En curso / Hecho) y Por categoría, además de estadísticas.
+- **Vistas:** Hoy (el día en bloques, más altos cuanto más duran), Calendario (la semana en cintas, mes y día), Tablero (en Más: Pendiente / En curso / Hecho) y Por categoría, además de estadísticas.
 - **Buscador:** la lupa de arriba busca en tareas, eventos y movimientos, sin contar tildes ni mayúsculas.
 - **Color de la app:** ocho combinaciones para elegir en Más → Ajustes (se guarda en cada dispositivo).
 - **Calendarios:** se sincroniza en los dos sentidos con **Google Calendar** y con el **Calendario de Apple (iCloud)**. Tus eventos aparecen junto a tus tareas y las tareas con fecha aparecen en esos calendarios. Si mueves o renombras la tarea en Google o en el iPhone, el cambio también llega a la app. Desde la app también puedes crear, mover y borrar eventos de Google o iCloud.

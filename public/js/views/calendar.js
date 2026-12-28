@@ -204,8 +204,8 @@ export async function renderCalendar(root, sub) {
   calendar?.destroy();
   calendar = null;
   await loadCalInfo();
-  const tab = (id, name) => h('a', { class: `subtab${id === (sub ?? '') ? ' is-active' : ''}`, href: `#calendario${id && `/${id}`}`, 'aria-current': id === (sub ?? '') ? 'page' : undefined }, name);
-  const tabs = h('nav', { class: 'subtabs', 'aria-label': 'Calendario' }, tab('', 'Semana'), tab('mes', 'Mes y día'));
+  const tab = (id, name) => h('a', { class: `seg${id === (sub ?? '') ? ' is-on' : ''}`, href: `#calendario${id && `/${id}`}`, 'aria-current': id === (sub ?? '') ? 'page' : undefined }, name);
+  const tabs = h('nav', { class: 'segmented', 'aria-label': 'Calendario' }, tab('', 'Semana'), tab('mes', 'Mes y día'));
   const notice = !calInfo.accounts?.length && h('p', { class: 'notice' }, 'Aún no has conectado Google Calendar ni iCloud. ', h('a', { href: '#ajustes' }, 'Conectar calendarios'));
   if (sub !== 'mes') return renderWeek(root, { tabs, notice, openEvent: openExternalEditor });
   if (!window.FullCalendar) {
