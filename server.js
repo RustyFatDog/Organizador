@@ -1,6 +1,8 @@
 import express from 'express';
+import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
+import { versionOf, withVersion } from './src/assets.js';
 import { DB_PATH } from './src/db.js';
 import { auth, initAuth, isLoggedIn, requireAuth } from './src/auth.js';
 import { api } from './src/api.js';
@@ -11,6 +13,8 @@ import { startReminders } from './src/reminders.js';
 const PORT = Number(process.env.PORT) || 3000;
 const HOST = process.env.HOST || '0.0.0.0';
 const pub = path.join(import.meta.dirname, 'public');
+
+const version = versionOf(pub);
 
 const app = express();
 app.disable('x-powered-by');
@@ -33,8 +37,14 @@ app.use('/api/push', requireAuth, push);
 app.use('/api/calendars', requireAuth, calendarsApi);
 app.use('/api', requireAuth, api);
 
+// Cada versión de la app pide sus archivos en /v/<huella>/…, así ningún proxy ni móvil mezcla archivos nuevos con viejos.
+app.use((req, _res, next) => {
+  req.url = req.url.replace(/^\/v\/[0-9a-f]+(?=\/)/, '');
+  next();
+});
+
 // Archivos públicos (pantalla de acceso, iconos, service worker); el resto de la app pide sesión.
-const open = new Set(['/login.html', '/login.js', '/styles.css', '/icon.svg', '/icon-192.png', '/icon-512.png', '/apple-touch-icon.png', '/manifest.webmanifest', '/sw.js']);
+const open = new Set(['/login.html', '/login.js', '/js/theme.js', '/styles.css', '/icon.svg', '/icon-192.png', '/icon-512.png', '/apple-touch-icon.png', '/manifest.webmanifest', '/sw.js']);
 app.use((req, res, next) => {
   if (req.method !== 'GET' || open.has(req.path) || isLoggedIn(req)) return next();
   if (req.path === '/' || req.path.endsWith('.html')) return res.redirect('/login.html');
@@ -45,8 +55,12 @@ app.use('/vendor/fullcalendar-core', express.static(path.join(import.meta.dirnam
 for (const font of ['bricolage-grotesque', 'figtree']) {
   app.use('/vendor/fonts', express.static(path.join(import.meta.dirname, 'node_modules', '@fontsource-variable', font, 'files'), { maxAge: '7d' }));
 }
+app.get(['/', '/index.html', '/login.html'], (req, res) => {
+  const file = path.join(pub, req.path === '/login.html' ? 'login.html' : 'index.html');
+  res.set('Cache-Control', 'no-store').type('html').send(withVersion(fs.readFileSync(file, 'utf8'), version));
+});
 // no-cache: el navegador revalida (304) y siempre usa la última versión tras actualizar la app.
-app.use(express.static(pub, { index: 'index.html', setHeaders: (res) => res.set('Cache-Control', 'no-cache') }));
+app.use(express.static(pub, { index: false, setHeaders: (res) => res.set('Cache-Control', 'no-cache') }));
 
 initAuth();
 

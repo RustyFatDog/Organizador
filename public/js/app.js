@@ -1,6 +1,6 @@
 // Arranque y navegación por #hash.
 import './date-input.js';
-import { h, $, api, toast } from './ui.js';
+import { h, $, api } from './ui.js';
 import { loadCategories, onChange, connectLive } from './state.js';
 import { openTaskEditor } from './task-editor.js';
 import { renderToday } from './views/today.js';
@@ -106,4 +106,4 @@ async function start() {
   initPush().catch((e) => console.warn('push', e));
 }
 
-start().catch((e) => toast(e.message, { error: true }));
+start().catch((e) => window.showLoadError(e.message));

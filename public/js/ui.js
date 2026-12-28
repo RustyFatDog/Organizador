@@ -34,7 +34,8 @@ export function svg(tag, attrs = {}, ...children) {
 }
 
 /** Icono de public/icons.svg. Decorativo: el texto o el aria-label van aparte. */
-export const icon = (name) => svg('svg', { class: 'icon', 'aria-hidden': 'true' }, svg('use', { href: `/icons.svg#${name}` }));
+const ICONS = new URL('../icons.svg', import.meta.url).pathname; // junto a este archivo, con su misma huella
+export const icon = (name) => svg('svg', { class: 'icon', 'aria-hidden': 'true' }, svg('use', { href: `${ICONS}#${name}` }));
 
 export const $ = (sel, root = document) => root.querySelector(sel);
 
