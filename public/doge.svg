@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-140 -220 1280 1240">
+<style>
+.confeti rect{transform-box:fill-box;transform-origin:center;animation:cae 1.6s linear infinite}
+@keyframes cae{from{transform:translateY(-50px)}to{transform:translateY(1260px) rotate(420deg)}}
+.mueve{transform-origin:500px 800px;animation:salta .42s ease-out infinite alternate}
+@keyframes salta{from{transform:scale(1.07,.9)}30%{transform:none}to{transform:translateY(-120px) scale(.97,1.04)}}
+.orejaI{transform-origin:290px 380px;animation:orejaI .42s ease-in-out infinite alternate}
+@keyframes orejaI{from{transform:rotate(-9deg)}to{transform:rotate(5deg)}}
+.orejaD{transform-origin:710px 380px;animation:orejaD .42s ease-in-out infinite alternate}
+@keyframes orejaD{from{transform:rotate(9deg)}to{transform:rotate(-5deg)}}
+.lengua{transform-origin:500px 750px;animation:lengua .25s ease-in-out infinite alternate}
+@keyframes lengua{to{transform:scaleY(1.12)}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}.confeti{display:none}}
+</style>
+  <defs>
+    <path id="h" stroke-width="16" stroke-linejoin="round" d="M196 408C240 340 300 292 376 270C455 246 545 246 624 270C700 292 760 340 804 408C856 470 890 545 888 622C884 780 716 862 500 862C284 862 116 780 112 622C110 545 144 470 196 408Z"/>
+    <mask id="m" maskUnits="userSpaceOnUse" x="0" y="0" width="1000" height="1000"><use href="#h" fill="#fff" stroke="#fff"/></mask>
+    <path id="ojos" d="M262 478C300 440 384 444 424 506C382 552 296 546 262 478ZM738 478C700 440 616 444 576 506C618 552 704 546 738 478Z"/>
+    <clipPath id="co"><use href="#ojos"/></clipPath>
+    <path id="boca" d="M376 690C430 716 470 714 500 694C530 714 570 716 624 690C630 782 572 830 500 830C428 830 370 782 376 690Z"/>
+    <clipPath id="cb"><use href="#boca"/></clipPath>
+  </defs>
+  <g class="confeti"><rect x="-110" y="-220" width="30" height="44" rx="7" fill="#3b6fb6" style="animation-delay:-0.00s"/><rect x="0" y="-220" width="30" height="44" rx="7" fill="#d4487a" style="animation-delay:-0.37s"/><rect x="140" y="-220" width="30" height="44" rx="7" fill="#ffd23f" style="animation-delay:-0.74s"/><rect x="290" y="-220" width="30" height="44" rx="7" fill="#2f9e6b" style="animation-delay:-1.11s"/><rect x="440" y="-220" width="30" height="44" rx="7" fill="#d4762c" style="animation-delay:-1.48s"/><rect x="560" y="-220" width="30" height="44" rx="7" fill="#7a5cc4" style="animation-delay:-0.25s"/><rect x="690" y="-220" width="30" height="44" rx="7" fill="#3b6fb6" style="animation-delay:-0.62s"/><rect x="850" y="-220" width="30" height="44" rx="7" fill="#d4487a" style="animation-delay:-0.99s"/><rect x="980" y="-220" width="30" height="44" rx="7" fill="#ffd23f" style="animation-delay:-1.36s"/><rect x="1090" y="-220" width="30" height="44" rx="7" fill="#2f9e6b" style="animation-delay:-0.13s"/></g>
+  <g class="mueve"><g class="cuerpo"><g transform="rotate(5 500 500)">
+    <g fill="#dd9540" stroke="#dd9540" stroke-width="16" stroke-linejoin="round">
+      <g class="orejaI"><path d="M196 408C170 320 174 232 212 170C282 184 338 220 376 270L390 420Z"/><path fill="#8a5530" stroke="none" d="M226 346C214 290 218 244 236 212C282 226 316 250 340 284C296 298 258 318 226 346Z"/></g>
+      <g class="orejaD"><path d="M804 408C830 320 826 232 788 170C718 184 662 220 624 270L610 420Z"/><path fill="#8a5530" stroke="none" d="M774 346C786 290 782 244 764 212C718 226 684 250 660 284C704 298 742 318 774 346Z"/></g>
+    </g>
+    <use href="#h" fill="#dd9540" stroke="#dd9540"/>
+    <g fill="#f8e9c8">
+      <ellipse cx="350" cy="372" rx="44" ry="23" transform="rotate(-16 350 372)"/>
+      <ellipse cx="650" cy="358" rx="44" ry="23" transform="rotate(16 650 358)"/>
+      <path mask="url(#m)" d="M500 478C536 478 548 536 578 572C632 626 740 610 838 574L920 544V900H80V544L162 574C260 610 368 626 422 572C452 536 464 478 500 478Z"/>
+    </g>
+    <path d="M270 522Q343 432 416 522M584 522Q657 432 730 522" fill="none" stroke="#24160f" stroke-width="22" stroke-linecap="round"/>
+    <path fill="#24160f" d="M428 590C432 562 466 554 500 554C534 554 568 562 572 590C572 626 528 656 500 656C472 656 428 626 428 590Z"/>
+    <g><path d="M500 650V696" stroke="#24160f" stroke-width="20"/><use href="#boca" fill="#5a2320"/><g clip-path="url(#cb)"><ellipse class="lengua" cx="500" cy="812" rx="78" ry="58" fill="#ef7f86"/></g><use href="#boca" fill="none" stroke="#24160f" stroke-width="16" stroke-linejoin="round"/></g>
+  </g></g></g>
+</svg>

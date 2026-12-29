@@ -1,13 +1,17 @@
 // Fila de tarea reutilizable (Hoy, Por categoría).
 import { h, icon, api, attempt, toast, PRIORITIES, describeRule, dayLabel, ymd } from './ui.js';
 import { catColor, catName, emit } from './state.js';
+import { cheer } from './cheer.js';
 import { openTaskEditor } from './task-editor.js';
 
 export async function toggleDone(task, date, done) {
   const r = await attempt(() => api(`tasks/${task.id}/done`, { method: 'POST', body: { date, done } }));
   if (r) {
     emit('tasks');
-    if (done) toast(`Hecha: ${task.title}`, { action: 'Deshacer', onAction: () => toggleDone(task, date, false) });
+    if (done) {
+      toast(`Hecha: ${task.title}`, { action: 'Deshacer', onAction: () => toggleDone(task, date, false) });
+      cheer();
+    }
   }
 }
 

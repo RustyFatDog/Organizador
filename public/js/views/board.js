@@ -1,6 +1,7 @@
 // Tablero: Pendiente / En curso / Hecho (tareas que no se repiten).
 import { h, icon, mount, api, attempt, dayLabel, PRIORITIES } from '../ui.js';
 import { state, catColor, catName, emit } from '../state.js';
+import { cheer } from '../cheer.js';
 import { openTaskEditor } from '../task-editor.js';
 
 const COLUMNS = [
@@ -12,7 +13,10 @@ let filter = null; // id de categoría
 
 async function move(task, status) {
   if (task.status === status) return;
-  if (await attempt(() => api(`tasks/${task.id}`, { method: 'PUT', body: { status } }))) emit('tasks');
+  if (await attempt(() => api(`tasks/${task.id}`, { method: 'PUT', body: { status } }))) {
+    emit('tasks');
+    if (status === 'done') cheer();
+  }
 }
 
 export async function renderBoard(root) {

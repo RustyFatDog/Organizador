@@ -3,6 +3,7 @@
 Organizador personal para el iPhone y el ordenador:
 
 - **Tareas** de Trabajo, Deporte y Ocio. Puedes crear más categorías y elegir su color. Cada tarea puede tener prioridad, subtareas, repeticiones (por ejemplo, lunes, miércoles y viernes) y un aviso en el móvil.
+- **Doge:** al completar una tarea sale el Doge a dar la enhorabuena.
 - **Vistas:** Hoy (el día en bloques, más altos cuanto más duran), Calendario (la semana en cintas, mes y día), Tablero (en Más: Pendiente / En curso / Hecho) y Por categoría, además de estadísticas.
 - **Buscador:** la lupa de arriba busca en tareas, eventos y movimientos, sin contar tildes ni mayúsculas.
 - **Color de la app:** ocho combinaciones para elegir en Más → Ajustes (se guarda en cada dispositivo).
