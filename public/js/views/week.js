@@ -1,5 +1,5 @@
 // Semana de un vistazo: una cinta por día (al tocarla se despliega) y lo que se repite.
-import { h, icon, mount, eur, todayStr, addDays, parseYmd, WEEKDAYS, WEEKDAYS_LONG } from '../ui.js';
+import { h, icon, mount, eur, todayStr, addDays, mondayOf, parseYmd, WEEKDAYS, WEEKDAYS_LONG } from '../ui.js';
 import { catColor, catName } from '../state.js';
 import { taskCheck } from '../task-item.js';
 import { openTaskEditor } from '../task-editor.js';
@@ -7,7 +7,6 @@ import { loadDays, localIso } from '../days.js';
 import { trackRange } from '../hours.js';
 import { timedItems, track, trackAxis } from '../track.js';
 
-const mondayOf = (d) => addDays(d, -((parseYmd(d).getDay() + 6) % 7));
 const fmt = (d, opts) => parseYmd(d).toLocaleDateString('es-ES', opts);
 
 let monday = null;

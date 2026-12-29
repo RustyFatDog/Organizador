@@ -52,7 +52,7 @@ export async function api(path, { method = 'GET', body } = {}) {
     location.href = '/login.html';
     throw new Error('Inicia sesión');
   }
-  if (res.status === 204) return null;
+  if (res.status === 204) return true; // borrado: attempt() distingue así el éxito del fallo
   const data = await res.json().catch(() => ({}));
   if (!res.ok) throw new Error(data.error || `Error ${res.status}`);
   return data;
@@ -159,6 +159,7 @@ export const addDays = (s, n) => {
   d.setDate(d.getDate() + n);
   return ymd(d);
 };
+export const mondayOf = (s) => addDays(s, -((parseYmd(s).getDay() + 6) % 7));
 export const todayStr = () => ymd(new Date());
 export const monthStr = (d = new Date()) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}`;
 export const addMonths = (m, n) => {

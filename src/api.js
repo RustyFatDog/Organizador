@@ -4,6 +4,7 @@ import { addDays, isHm, isYmd, monthOf, today } from './dates.js';
 import { getSetting, setSetting } from './db.js';
 import * as tasks from './tasks.js';
 import * as finance from './finance.js';
+import * as habits from './habits.js';
 import { search } from './search.js';
 
 export const api = express.Router();
@@ -121,6 +122,21 @@ api.post('/finance/goals/:id/contribute', wrap((req, res) => {
   return g ? res.json({ goal: g }) : notFound(res);
 }));
 api.delete('/finance/goals/:id', (req, res) => (finance.deleteGoal(id(req)) ? res.status(204).end() : notFound(res)));
+
+// ---------- hábitos ----------
+
+api.get('/habits', wrap((req, res) => res.json(habits.habitsWeek(req.query.from))));
+api.post('/habits', wrap((req, res) => res.status(201).json({ habit: habits.saveHabit(null, req.body ?? {}) })));
+api.put('/habits/:id', wrap((req, res) => {
+  const x = habits.saveHabit(id(req), req.body ?? {});
+  return x ? res.json({ habit: x }) : notFound(res);
+}));
+api.delete('/habits/:id', (req, res) => (habits.deleteHabit(id(req)) ? res.status(204).end() : notFound(res)));
+api.post('/habits/:id/done', wrap((req, res) => (habits.markHabit(id(req), req.body?.date, req.body?.done !== false) ? res.json({ ok: true }) : notFound(res))));
+api.put('/energy', wrap((req, res) => {
+  habits.setEnergy(req.body?.date, req.body?.level);
+  res.json({ ok: true });
+}));
 
 // ---------- resumen de la mañana ----------
 

@@ -8,7 +8,7 @@ export const state = {
 
 const listeners = new Set();
 
-/** fn(area) se llama cuando cambian datos ('tasks' | 'finance' | 'calendar'). */
+/** fn(area) se llama cuando cambian datos ('tasks' | 'finance' | 'calendar' | 'habits'). */
 export function onChange(fn) {
   listeners.add(fn);
   return () => listeners.delete(fn);

@@ -1,5 +1,5 @@
 // Vista "Hoy": el día elegido por horas, lo que no tiene hora y las tareas sin fecha.
-import { h, icon, mount, api, eur, todayStr, addDays, dayLabel, parseYmd, cap, pad } from '../ui.js';
+import { h, icon, mount, api, eur, todayStr, addDays, mondayOf, dayLabel, parseYmd, cap, pad } from '../ui.js';
 import { catColor, catName } from '../state.js';
 import { taskRow, eventRow, taskCheck } from '../task-item.js';
 import { openTaskEditor } from '../task-editor.js';
@@ -50,7 +50,7 @@ function dayRow(day, { item, free, now, next }) {
 
 export async function renderToday(root) {
   const t = todayStr();
-  const [{ byDay, overdue }, undated] = await Promise.all([loadDays(t, addDays(t, 6)), api('tasks?undated=1')]);
+  const [{ byDay, overdue }, undated, { total: habits }] = await Promise.all([loadDays(t, addDays(t, 6)), api('tasks?undated=1'), api(`habits?from=${mondayOf(t)}`)]);
   const overdueOpen = root.querySelector('.overdue')?.hidden === false;
   const undatedPending = undated.tasks.filter((x) => x.status !== 'done');
 
@@ -116,6 +116,7 @@ export async function renderToday(root) {
         : h('p', { class: 'empty' }, 'Nada con hora. ', h('button', { type: 'button', class: 'link', onclick: () => openTaskEditor({ due_date: day }) }, 'Añadir una tarea')),
       untimed.length > 0 && h('section', { class: 'day-block', id: 'sin-hora' }, h('h2', { class: 'day-title' }, 'Sin hora'), h('ul', { class: 'list' }, untimed)),
       undatedPending.length > 0 && h('section', { class: 'day-block' }, h('h2', { class: 'day-title' }, 'Sin fecha'), h('ul', { class: 'list' }, undatedPending.map((task) => taskRow(task)))),
+      h('a', { class: 'btn block', href: '#habitos' }, icon('heart'), habits.target ? `Mis hábitos: ${habits.done} de ${habits.target} esta semana` : 'Mis hábitos'),
       h('a', { class: 'btn block chatgpt-link', href: '#importar' }, icon('note'), 'Organizar mis tareas con ChatGPT')
     );
   };

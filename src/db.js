@@ -195,6 +195,26 @@ db.exec(`
     done        INTEGER NOT NULL DEFAULT 0
   );
 
+  -- ---------- hábitos ----------
+  CREATE TABLE IF NOT EXISTS habits (
+    id           INTEGER PRIMARY KEY AUTOINCREMENT,
+    name         TEXT    NOT NULL,
+    category_id  INTEGER REFERENCES categories(id) ON DELETE SET NULL,
+    per_week     INTEGER NOT NULL,         -- meta: días por semana (1-7)
+    created      TEXT    NOT NULL          -- YYYY-MM-DD
+  );
+
+  CREATE TABLE IF NOT EXISTS habit_done (
+    habit_id  INTEGER NOT NULL REFERENCES habits(id) ON DELETE CASCADE,
+    date      TEXT    NOT NULL,
+    PRIMARY KEY (habit_id, date)
+  );
+
+  CREATE TABLE IF NOT EXISTS energy (
+    date   TEXT PRIMARY KEY,
+    level  INTEGER NOT NULL                -- 1-5
+  );
+
   -- ---------- avisos ----------
   CREATE TABLE IF NOT EXISTS push_subscriptions (
     endpoint    TEXT PRIMARY KEY,

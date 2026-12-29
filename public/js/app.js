@@ -8,16 +8,18 @@ import { renderCalendar, refreshCalendar } from './views/calendar.js';
 import { renderBoard } from './views/board.js';
 import { renderCategories } from './views/categories.js';
 import { renderFinance, openTransactionEditor, financeData } from './views/finance.js';
+import { renderHabits, openHabitEditor } from './views/habits.js';
 import { renderSettings } from './views/settings.js';
 import { renderSearch } from './views/search.js';
 import { renderImport } from './views/import.js';
 import { initPush } from './push.js';
 
 const ROUTES = {
-  hoy: { title: 'Hoy', render: (root) => renderToday(root), areas: ['tasks', 'calendar', 'finance'] },
+  hoy: { title: 'Hoy', render: (root) => renderToday(root), areas: ['tasks', 'calendar', 'finance', 'habits'] },
   calendario: { title: 'Calendario', render: (root, sub) => renderCalendar(root, sub), areas: ['tasks', 'calendar', 'finance'] },
   tablero: { title: 'Tablero', render: (root) => renderBoard(root), areas: ['tasks'], nav: 'mas' },
   ahorro: { title: 'Ahorro', render: (root, sub) => renderFinance(root, sub), areas: ['finance'], nav: 'ahorro' },
+  habitos: { title: 'Mis hábitos', render: (root) => renderHabits(root), areas: ['habits', 'tasks'], nav: 'mas' },
   mas: { title: 'Más', render: (root, _sub, params) => renderCategories(root, params), areas: ['tasks'] },
   buscar: { title: 'Buscar', render: (root) => renderSearch(root), areas: ['tasks', 'calendar', 'finance'] },
   importar: { title: 'Desde ChatGPT', render: (root) => renderImport(root), areas: [], nav: 'mas' },
@@ -86,6 +88,8 @@ $('#fab').addEventListener('click', async () => {
   if (current?.name === 'ahorro') {
     const data = financeData() ?? (await api('finance'));
     openTransactionEditor({}, data);
+  } else if (current?.name === 'habitos') {
+    openHabitEditor();
   } else {
     openTaskEditor({ status: 'todo' });
   }
