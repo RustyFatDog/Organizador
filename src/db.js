@@ -201,7 +201,8 @@ db.exec(`
     name         TEXT    NOT NULL,
     category_id  INTEGER REFERENCES categories(id) ON DELETE SET NULL,
     per_week     INTEGER NOT NULL,         -- meta: días por semana (1-7)
-    created      TEXT    NOT NULL          -- YYYY-MM-DD
+    created      TEXT    NOT NULL,         -- YYYY-MM-DD
+    until        TEXT                      -- último domingo en que cuenta, o NULL si es de todas las semanas
   );
 
   CREATE TABLE IF NOT EXISTS habit_done (
@@ -229,6 +230,9 @@ db.exec(`
     sent_at  TEXT NOT NULL DEFAULT (datetime('now'))
   );
 `);
+
+// Bases de datos creadas antes de que los hábitos pudieran ser de una sola semana.
+if (!db.prepare("SELECT 1 FROM pragma_table_info('habits') WHERE name = 'until'").get()) db.exec('ALTER TABLE habits ADD COLUMN until TEXT');
 
 // Datos iniciales la primera vez.
 if (!db.prepare('SELECT 1 FROM categories LIMIT 1').get()) {

@@ -8,6 +8,7 @@ process.env.DATA_DIR = fs.mkdtempSync(path.join(os.tmpdir(), 'nicole-habits-'));
 process.env.TZ = 'Europe/Madrid';
 
 const { db } = await import('../src/db.js');
+const { addDays, today } = await import('../src/dates.js');
 const { deleteHabit, habitsWeek, markHabit, saveHabit, setEnergy } = await import('../src/habits.js');
 
 const LUNES = '2026-12-28';
@@ -45,4 +46,19 @@ test('energía: se cambia, se quita y rechaza valores raros', () => {
   assert.throws(() => setEnergy(LUNES, 6));
   assert.throws(() => saveHabit(null, { name: 'X', per_week: 8 }));
   assert.equal(markHabit(9999, LUNES, true), false);
+});
+
+test('de una sola semana: sale en la actual y no en las siguientes; se puede hacer constante', () => {
+  db.exec('DELETE FROM habits');
+  const names = (from) => habitsWeek(from).habits.map((x) => x.name);
+  const one = saveHabit(null, { name: 'Puntual', per_week: 2, weekly: false });
+  const always = saveHabit(null, { name: 'Siempre', per_week: 2 });
+  const lunes = addDays(one.until, -6);
+  assert.ok(lunes <= today() && today() <= one.until);
+  assert.deepEqual(names(lunes), ['Puntual', 'Siempre']);
+  assert.deepEqual(names(addDays(lunes, 7)), ['Siempre']);
+  assert.equal(saveHabit(one.id, { name: 'Puntual', per_week: 3, weekly: false }).until, one.until);
+  saveHabit(one.id, { name: 'Puntual', per_week: 3, weekly: true });
+  assert.deepEqual(names(addDays(lunes, 7)), ['Puntual', 'Siempre']);
+  assert.equal(always.until, null);
 });

@@ -15,6 +15,7 @@ export function openHabitEditor(habit) {
   const name = h('input', { type: 'text', value: habit?.name ?? '', maxlength: 80, required: true, placeholder: 'Ej.: Leer 10 páginas' });
   const perWeek = h('select', {}, WEEKDAYS.map((_, i) => h('option', { value: i + 1, selected: i + 1 === (habit?.per_week ?? 3) }, i === 0 ? '1 día' : i === 6 ? 'Todos los días' : `${i + 1} días`)));
   const area = h('select', {}, h('option', { value: '' }, 'Ninguna'), state.categories.map((c) => h('option', { value: c.id, selected: c.id === habit?.category_id }, c.name)));
+  const weekly = h('input', { type: 'checkbox', checked: !habit?.until });
   const { close } = sheet(
     habit ? 'Editar hábito' : 'Nuevo hábito',
     h(
@@ -23,7 +24,7 @@ export function openHabitEditor(habit) {
         class: 'stack',
         onsubmit: async (e) => {
           e.preventDefault();
-          const body = { name: name.value, per_week: Number(perWeek.value), category_id: Number(area.value) || null };
+          const body = { name: name.value, per_week: Number(perWeek.value), category_id: Number(area.value) || null, weekly: weekly.checked };
           if (await attempt(() => (habit ? api(`habits/${habit.id}`, { method: 'PUT', body }) : api('habits', { method: 'POST', body })))) {
             emit('habits');
             close();
@@ -33,6 +34,7 @@ export function openHabitEditor(habit) {
       field('Nombre', name),
       field('Días por semana', perWeek),
       field('Categoría', area),
+      h('label', { class: 'check' }, weekly, h('span', {}, 'Todas las semanas', h('span', { class: 'muted small block' }, 'Si lo quitas, solo cuenta esta semana.'))),
       h(
         'div',
         { class: 'row between sheet-actions' },
@@ -150,7 +152,7 @@ export async function renderHabits(root) {
     h(
       'li',
       { class: 'habit-row', style: { '--cat': catColor(x.category_id) } },
-      h('button', { type: 'button', class: 'habit-name', 'data-key': `habito-${x.id}`, 'aria-label': `${x.name}, ${x.days.length} de ${x.per_week}. Editar`, onclick: () => openHabitEditor(x) }, h('span', {}, x.name), h('span', { class: x.days.length >= x.per_week ? 'habit-count is-met' : 'habit-count' }, `${x.days.length}/${x.per_week}`)),
+      h('button', { type: 'button', class: 'habit-name', 'data-key': `habito-${x.id}`, 'aria-label': `${x.name}, ${x.days.length} de ${x.per_week}${x.until ? ', una sola semana' : ''}. Editar`, onclick: () => openHabitEditor(x) }, h('span', {}, x.name, x.until && h('span', { class: 'muted small block' }, 'Una sola semana')), h('span', { class: x.days.length >= x.per_week ? 'habit-count is-met' : 'habit-count' }, `${x.days.length}/${x.per_week}`)),
       h(
         'div',
         { class: 'habit-marks' },
